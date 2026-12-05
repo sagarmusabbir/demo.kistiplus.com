@@ -1,0 +1,1315 @@
+<!doctype html>
+<html lang="bn">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1,viewport-fit=cover"
+    />
+    <title>কিস্তিপ্লাস ডেমো</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+      @font-face {
+        font-family: "MyBn";
+        src: url("myfont.ttf") format("truetype");
+        font-weight: 400;
+        font-display: swap;
+      }
+      /* no Medium file: 500 uses Regular */
+      @font-face {
+        font-family: "MyBn";
+        src: url("myfont.ttf") format("truetype");
+        font-weight: 500;
+        font-display: swap;
+      }
+      @font-face {
+        font-family: "MyBn";
+        src: url("myfont-semibold.ttf") format("truetype");
+        font-weight: 600;
+        font-display: swap;
+      }
+      @font-face {
+        font-family: "MyBn";
+        src: url("myfont-bold.ttf") format("truetype");
+        font-weight: 700;
+        font-display: swap;
+      }
+      body {
+        font-family: "MyBn", "Hind Siliguri", system-ui, sans-serif;
+        /* fixes broken Bengali glyph spacing at small sizes on Linux/Windows */
+        text-rendering: geometricPrecision;
+        -webkit-font-smoothing: antialiased;
+        letter-spacing: 0;
+        background: #f0f2f5;
+        color: #111;
+        -webkit-tap-highlight-color: transparent;
+      }
+      body .text-sm {
+        font-size: 15px;
+      }
+      body .text-xs {
+        font-size: 13px;
+      }
+      #app {
+        max-width: 430px;
+        margin: 0 auto;
+        min-height: 100vh;
+        background: #f8f9fb;
+        padding-bottom: 40px;
+      }
+      .logo {
+        display: block;
+        flex: none;
+        width: 100%;
+        height: 100%;
+      }
+      .logo path {
+        fill: #cc4a3a;
+      }
+      .brand-title {
+        font-weight: 700;
+        line-height: 1.25;
+      }
+      .hdr-btn {
+        border-radius: 999px;
+        border: 1px solid rgba(0, 0, 0, 0.2);
+        background: rgba(0, 0, 0, 0.06);
+        color: #111;
+        padding: 7px 16px;
+        font-size: 14px;
+        font-weight: 600;
+        line-height: 1.2;
+        white-space: nowrap;
+      }
+      .card {
+        background: #fff;
+        border-radius: 18px;
+        border: 1px solid #e2e6ec;
+      }
+      .pill {
+        background: #fff;
+        border: 1px solid #e2e6ec;
+        border-radius: 16px;
+      }
+      .pill.on {
+        background: #fff1ef;
+        color: #cc4a3a;
+        border-color: #f2a99a;
+      }
+      .inp {
+        display: block;
+        width: 100%;
+        box-sizing: border-box;
+        background: #f3f4f6 !important;
+        border: 1px solid #d1d5db !important;
+        border-radius: 14px !important;
+        padding: 15px 16px !important;
+        color: #111;
+        font: inherit;
+        font-size: 16px;
+      }
+      .inp:focus {
+        outline: 2px solid #cc4a3a;
+        border-color: #cc4a3a !important;
+      }
+      .lbl {
+        display: block;
+        font-size: 15px;
+        color: #6b7280;
+        margin: 0 0 6px 4px;
+      }
+      .btn {
+        border-radius: 999px;
+        padding: 13px 16px;
+        font-weight: 600;
+        text-align: center;
+      }
+      .m {
+        border-radius: 12px;
+        padding: 10px 0;
+        text-align: center;
+        font-size: 13px;
+      }
+      #sheet {
+        position: fixed;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.65);
+        display: none;
+        align-items: flex-end;
+        justify-content: center;
+        z-index: 50;
+      }
+      #sheet > div {
+        width: 100%;
+        max-width: 430px;
+        background: #fff;
+        border-radius: 24px 24px 0 0;
+        padding: 22px 20px 28px;
+        max-height: 92vh;
+        overflow: auto;
+      }
+      #toast {
+        position: fixed;
+        left: 50%;
+        bottom: 28px;
+        transform: translateX(-50%);
+        background: #111;
+        color: #fff;
+        padding: 10px 18px;
+        border-radius: 999px;
+        font-size: 14px;
+        z-index: 60;
+        display: none;
+      }
+      select {
+        appearance: none;
+      }
+      @media (min-width: 1024px) {
+        body {
+          background: #e8eaed;
+        }
+        #app {
+          max-width: 1180px;
+          margin: 24px auto;
+          border-radius: 24px;
+          overflow: hidden;
+          display: grid;
+          grid-template-columns: 260px 1fr;
+          grid-template-rows: auto 1fr auto;
+          min-height: calc(100vh - 48px);
+          padding-bottom: 0;
+        }
+        #app > header {
+          grid-column: 1/-1;
+          grid-row: 1;
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          gap: 24px;
+        }
+        #app > header select {
+          margin-top: 0;
+          width: 240px;
+        }
+        #menu {
+          grid-template-columns: 1fr !important;
+          align-content: start;
+          grid-row: 2;
+          padding: 20px 16px !important;
+          border-right: 1px solid #e2e6ec;
+        }
+        #menu button {
+          flex-direction: row !important;
+          justify-content: flex-start;
+          gap: 12px;
+          padding: 13px 16px !important;
+          font-size: 15px;
+        }
+        #view {
+          grid-column: 2;
+          grid-row: 2;
+          padding: 24px 32px !important;
+        }
+        #app > p {
+          grid-column: 1/-1;
+          grid-row: 3;
+          padding-bottom: 20px;
+        }
+        .stats {
+          grid-template-columns: repeat(3, 1fr) !important;
+        }
+        .mgrid {
+          grid-template-columns: repeat(6, 1fr) !important;
+        }
+        #sheet {
+          align-items: center;
+        }
+        #sheet > div {
+          border-radius: 24px;
+          max-width: 460px;
+        }
+      }
+
+      /* readability pass */
+      body {
+        font-size: 16px;
+      }
+      .text-xs {
+        font-size: 14px !important;
+        line-height: 1.45 !important;
+      }
+      .text-sm {
+        font-size: 15.5px !important;
+        line-height: 1.5 !important;
+      }
+      .text-gray-300 {
+        color: #374151 !important;
+      }
+      .text-gray-400 {
+        color: #4b5563 !important;
+      }
+      .text-gray-500 {
+        color: #6b7280 !important;
+      }
+      .text-blue-300 {
+        color: #cc4a3a !important;
+      }
+      .opacity-80 {
+        opacity: 1 !important;
+      }
+      .lbl {
+        font-size: 15px;
+        color: #4b5563;
+      }
+      .card {
+        border-color: #e2e6ec;
+      }
+      .pill {
+        border-color: #e2e6ec;
+      }
+      .btn {
+        font-size: 16px;
+        padding: 14px 18px;
+      }
+      .m {
+        font-size: 15px;
+        padding: 12px 4px;
+      }
+      button {
+        min-height: 44px;
+      }
+      .hdr-btn {
+        min-height: 40px;
+        font-size: 15px;
+      }
+      .bg-green-600 {
+        background-color: #15803d !important;
+      }
+      .bg-red-600\/80 {
+        background-color: #dc2626 !important;
+      }
+      .bg-amber-500 {
+        background-color: #d97706 !important;
+      }
+      .text-green-300 {
+        color: #15803d !important;
+      }
+      .text-red-300 {
+        color: #b91c1c !important;
+      }
+      .text-amber-400 {
+        color: #cc4a3a !important;
+      }
+      .bg-burnt {
+        background-color: #cc4a3a;
+      }
+      .bg-red-500\/15 {
+        background-color: rgba(239, 68, 68, 0.22) !important;
+      }
+      .bg-blue-500\/15 {
+        background-color: rgba(204, 74, 58, 0.1) !important;
+      }
+      ::placeholder {
+        color: #9ca3af;
+        opacity: 1;
+      }
+      #toast {
+        font-size: 15.5px;
+        padding: 12px 20px;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="app">
+      <header
+        class="px-4 py-3"
+        style="background: #fff; border-bottom: 1px solid #e2e6ec"
+      >
+        <div class="flex items-center justify-between gap-3">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <div
+              class="shrink-0 inline-flex items-center gap-3 px-4 rounded-full"
+              style="border: 1.5px solid #e2e6ec; min-height: 44px"
+            >
+              <!-- <svg
+                viewBox="0 0 1024 1024"
+                xmlns="http://www.w3.org/2000/svg"
+                role="img"
+                aria-label="কিস্তিপ্লাস"
+                style="width: 20px; height: 20px; display: block; flex: none"
+              >
+                <path
+                  class="fill-[#cc4a3a]"
+                  d="m72.103-2e-4c-40.021 0.37062-72.103 32.709-72.103 72.818v878.36c0 40.12 32.143 72.467 72.176 72.819h737.63l-429.22-205.72v-612.55l429.22-205.72zm951.84 72.246-465.15 234.53 1.7099 412.37 463.5 232.61v-877.72c-0.013-0.59378 0-1.1878 0-1.7781z"
+                />
+              </svg> -->
+
+              <svg
+                viewBox="0 0 1024 1024"
+                xmlns="http://www.w3.org/2000/svg"
+                role="img"
+                aria-label="কিস্তিপ্লাস"
+                style="width: 20px; height: 20px; display: block; flex: none"
+              >
+                <g transform="translate(2.6635e-4)">
+                  <path
+                    transform="matrix(0 5.4377 -3.5136 0 1034.5 4.733)"
+                    d="m-0.8704 138.12 59.656 156.14 69.172 0.17399 59.486-156.33h-187.93c-0.12714 0.00444-0.25398 0-0.38037 0l-0.0025143 0.02056zm1.1034-31.605h119.54l-59.768-103.52-59.767 103.52z"
+                    fill="#cc4a3a"
+                  />
+                </g>
+              </svg>
+              <div
+                style="
+                  width: 1px;
+                  height: 26px;
+                  background: #e2e6ec;
+                  flex: none;
+                "
+              ></div>
+              <div class="flex flex-col" style="gap: 2px">
+                <div
+                  class="brand-title"
+                  style="
+                    font-size: 17px;
+                    color: #222;
+                    letter-spacing: 0.02em;
+                    line-height: 1;
+                  "
+                >
+                  কিস্তিপ্লাস
+                </div>
+                <div
+                  id="whoRole"
+                  style="font-size: 13px; color: #9ca3af; line-height: 1"
+                ></div>
+              </div>
+            </div>
+          </div>
+          <button onclick="logout()" class="hdr-btn shrink-0">লগআউট</button>
+        </div>
+      </header>
+      <nav id="menu" class="grid grid-cols-3 gap-2.5 p-4"></nav>
+      <main id="view" class="px-4"></main>
+      <p class="px-5 mt-6 text-xs text-gray-500">
+        এটি ডেমো। তথ্য শুধু এই ব্রাউজারে থাকে, আসল হিসাব হিসেবে ব্যবহার করবেন
+        না।
+      </p>
+    </div>
+    <div
+      id="login"
+      style="
+        display: none;
+        min-height: 100vh;
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+      "
+    >
+      <div class="card w-full" style="max-width: 400px; padding: 28px 22px">
+        <div class="mx-auto" style="width: 64px; height: 64px">
+          <svg
+            class="logo"
+            viewBox="0 0 1024 1024"
+            xmlns="http://www.w3.org/2000/svg"
+            role="img"
+            aria-label="Kistiplus"
+          >
+            <g transform="translate(2.6635e-4)">
+              <path
+                transform="matrix(0 5.4377 -3.5136 0 1034.5 4.733)"
+                d="m-0.8704 138.12 59.656 156.14 69.172 0.17399 59.486-156.33h-187.93c-0.12714 0.00444-0.25398 0-0.38037 0l-0.0025143 0.02056zm1.1034-31.605h119.54l-59.768-103.52-59.767 103.52z"
+                fill="#cc4a3a"
+              />
+            </g>
+          </svg>
+        </div>
+        <div class="brand-title text-center mt-4 mb-6" style="font-size: 22px">
+          কিস্তিপ্লাস
+        </div>
+        <!-- <div class="text-center text-sm text-gray-400 mb-5">
+          লগইন করে শুরু করুন
+        </div> -->
+        <div class="grid grid-cols-2 gap-2 mb-4">
+          <button
+            id="rt-admin"
+            onclick="pickRole('admin')"
+            class="pill on py-2.5 font-medium"
+          >
+            অ্যাডমিন</button
+          ><button
+            id="rt-field"
+            onclick="pickRole('field')"
+            class="pill py-2.5 font-medium"
+          >
+            ফিল্ড কর্মী
+          </button>
+        </div>
+        <label class="lbl" for="lu">ইউজারনেম</label
+        ><input
+          id="lu"
+          autocomplete="username"
+          autocapitalize="none"
+          class="inp"
+          onkeydown="if (event.key === 'Enter') doLogin();"
+        />
+        <label class="lbl mt-4" for="lp">পাসওয়ার্ড</label
+        ><input
+          id="lp"
+          type="password"
+          autocomplete="current-password"
+          class="inp"
+          onkeydown="if (event.key === 'Enter') doLogin();"
+        />
+        <div id="lerr" class="text-red-400 text-sm min-h-6 mt-2"></div>
+        <button
+          onclick="doLogin()"
+          class="btn bg-burnt w-full mt-2"
+          style="color: #fff"
+        >
+          লগইন
+        </button>
+      </div>
+    </div>
+    <div id="sheet" onclick="if (event.target === this) closeSheet();">
+      <div id="sheetBody"></div>
+    </div>
+    <div id="toast"></div>
+    <script>
+      const MON = [
+        "জানু",
+        "ফেব্রু",
+        "মার্চ",
+        "এপ্রিল",
+        "মে",
+        "জুন",
+        "জুলাই",
+        "আগস্ট",
+        "সেপ্টে",
+        "অক্টো",
+        "নভে",
+        "ডিসে",
+      ];
+      // Static accounts: edit these before sending to the client
+      const USERS = [
+        { u: "admin", p: "admin123", role: "admin" },
+        { u: "worker", p: "worker123", role: "field" },
+      ];
+      const RL = { admin: "অ্যাডমিন", field: "ফিল্ড কর্মী" };
+      const bn = (n) => String(n).replace(/\d/g, (d) => "০১২৩৪৫৬৭৮৯"[d]);
+      const tk = (n) => "৳" + bn(Math.round(n).toLocaleString("en-US"));
+      const iso = (d) => d.toISOString().slice(0, 10);
+      const today = () => iso(new Date());
+      const addM = (s, i) => {
+        const d = new Date(s);
+        d.setMonth(d.getMonth() + i);
+        return d;
+      };
+      const TERM = 10;
+      const addD = (s, n) => {
+        const d = new Date(s);
+        d.setDate(d.getDate() + n);
+        return d;
+      };
+      const W = (m) => {
+        let n = 0;
+        const e = addM(m.start, TERM);
+        while (addD(m.start, 7 * n) < e) n++;
+        return n;
+      };
+      const calc = (m) => {
+        const interest = (m.principal * 0.2 * TERM) / 12,
+          total = m.principal + interest,
+          w = m.sf === "w",
+          per = w ? W(m) : TERM,
+          kisti = Math.ceil(total / per);
+        return { interest, total, kisti, per, payout: m.shonchoy * per };
+      };
+      const arr = (m, k) => (k === "w" ? m.wk : m.paid);
+      const amt = (m, k) => (k === "m" ? calc(m).kisti : m.shonchoy);
+      const dt = (m, k, i) =>
+        k === "w" || (k === "m" && m.sf === "w")
+          ? addD(m.start, 7 * i)
+          : addM(m.start, i);
+      const lab = (m, k, i) =>
+        k === "w"
+          ? bn(i + 1) + " নং সপ্তাহের সঞ্চয়"
+          : m.sf === "w"
+            ? bn(i + 1) + " নং সপ্তাহের কিস্তি"
+            : MON[dt(m, k, i).getMonth()] + " মাসের কিস্তি";
+      const ok = (m) => m.paid.filter((p) => p && p.s === "a").length;
+      const okw = (m) => (m.wk || []).filter((p) => p && p.s === "a").length;
+      const isComplete = (m) => {
+        const c = calc(m);
+        return ok(m) === c.per && (m.sf !== "w" || okw(m) === c.per);
+      };
+      const pend = (m, k) => arr(m, k).some((p) => p && p.s === "p");
+      const nextA = (m, k) => arr(m, k).findIndex((p) => !p);
+      const mkStart = (k) => {
+        const d = new Date();
+        d.setMonth(d.getMonth() - k);
+        return iso(d);
+      };
+      const FW = (USERS.find((x) => x.role === "field") || {}).u;
+      const A = (d) => ({ d, s: "a", by: FW });
+      const mk = (id, name, phone, addr, P, S, sf, mo, ap, pd, wa) => {
+        const m = {
+          id,
+          name,
+          phone,
+          addr,
+          principal: P,
+          shonchoy: S,
+          sf,
+          start: mkStart(mo),
+          log: [],
+          docs: [],
+        };
+        const per = sf === "w" ? W(m) : TERM;
+        const dFn =
+          sf === "w"
+            ? (i) => iso(addD(m.start, 7 * i))
+            : (i) => iso(addM(m.start, i));
+        m.paid = Array(per)
+          .fill(null)
+          .map((_, i) =>
+            i < ap
+              ? A(dFn(i))
+              : i === ap && pd
+                ? { d: today(), s: "p", by: FW }
+                : null,
+          );
+        m.wk =
+          sf === "w"
+            ? Array(W(m))
+                .fill(null)
+                .map((_, i) =>
+                  i < wa
+                    ? A(iso(addD(m.start, 7 * i)))
+                    : i === wa
+                      ? { d: today(), s: "p", by: FW }
+                      : null,
+                )
+            : [];
+        return m;
+      };
+      const seed = () => [
+        mk(
+          "M-1001",
+          "রহিমা বেগম",
+          "01711000001",
+          "মিরপুর, ঢাকা",
+          15000,
+          200,
+          "m",
+          3,
+          2,
+          true,
+          0,
+        ),
+        mk(
+          "M-1002",
+          "আব্দুল করিম",
+          "01711000002",
+          "সাভার, ঢাকা",
+          20000,
+          300,
+          "m",
+          2,
+          1,
+          false,
+          0,
+        ),
+        mk(
+          "M-1003",
+          "সেলিনা আক্তার",
+          "01711000003",
+          "গাজীপুর",
+          12000,
+          50,
+          "w",
+          1,
+          1,
+          false,
+          4,
+        ),
+      ];
+      let db, fd;
+      try {
+        db = JSON.parse(localStorage.getItem("ngo3"));
+      } catch (e) {}
+      try {
+        fd = JSON.parse(localStorage.getItem("ngo3f"));
+      } catch (e) {}
+      if (!db || !db.length) db = seed();
+      if (!fd)
+        fd = {
+          inv: [
+            {
+              id: "i1",
+              d: mkStart(3),
+              amt: 200000,
+              note: "প্রারম্ভিক বিনিয়োগ",
+            },
+          ],
+          exp: [
+            {
+              id: "e1",
+              d: mkStart(1),
+              amt: 5000,
+              cat: "ভাড়া",
+              note: "অফিস ভাড়া",
+            },
+          ],
+        };
+      const save = () => {
+        try {
+          localStorage.setItem("ngo3", JSON.stringify(db));
+          localStorage.setItem("ngo3f", JSON.stringify(fd));
+        } catch (e) {
+          toast("সংরক্ষণ হয়নি, জায়গা শেষ (ফাইল কমান)");
+        }
+      };
+      let user = null,
+        role = "admin",
+        loginRole = "admin",
+        tab = "home",
+        open = null,
+        nsf = "m",
+        docs = [];
+      try {
+        const sv = JSON.parse(sessionStorage.getItem("ngo2u"));
+        const f = sv && USERS.find((x) => x.u === sv.u);
+        if (f) {
+          user = f;
+          role = f.role;
+        }
+      } catch (e) {}
+      function pickRole(r) {
+        loginRole = r;
+        ["admin", "field"].forEach((k) =>
+          document.getElementById("rt-" + k).classList.toggle("on", k === r),
+        );
+        document.getElementById("lerr").textContent = "";
+      }
+      function doLogin() {
+        const u = document.getElementById("lu").value.trim(),
+          p = document.getElementById("lp").value;
+        const a = USERS.find(
+          (x) => x.u === u && x.p === p && x.role === loginRole,
+        );
+        if (!a) {
+          document.getElementById("lerr").textContent =
+            "ইউজারনেম, পাসওয়ার্ড বা ভূমিকা সঠিক নয়";
+          return;
+        }
+        user = a;
+        role = a.role;
+        tab = "home";
+        open = null;
+        try {
+          sessionStorage.setItem("ngo2u", JSON.stringify({ u: a.u }));
+        } catch (e) {}
+        render();
+        scrollTo(0, 0);
+      }
+      function logout() {
+        user = null;
+        tab = "home";
+        open = null;
+        closeSheet();
+        try {
+          sessionStorage.removeItem("ngo2u");
+        } catch (e) {}
+        document.getElementById("lu").value = "";
+        render();
+      }
+      function toast(t) {
+        const e = document.getElementById("toast");
+        e.textContent = t;
+        e.style.display = "block";
+        clearTimeout(toast.t);
+        toast.t = setTimeout(() => (e.style.display = "none"), 2600);
+      }
+      function sheet(h) {
+        document.getElementById("sheetBody").innerHTML = h;
+        document.getElementById("sheet").style.display = "flex";
+      }
+      function closeSheet() {
+        document.getElementById("sheet").style.display = "none";
+      }
+      const logIt = (m, t) => {
+        (m.log = m.log || []).unshift(`${bn(today())} • ${RL[role]} • ${t}`);
+      };
+      function go(t, id) {
+        tab = t;
+        open = id || null;
+        render();
+        scrollTo(0, 0);
+      }
+      const ICONS = {
+        home: '<rect width="7" height="9" x="3" y="3" rx="1" /> <rect width="7" height="5" x="14" y="3" rx="1" /> <rect width="7" height="9" x="14" y="12" rx="1" /> <rect width="7" height="5" x="3" y="16" rx="1" />',
+        members:
+          '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" /> <circle cx="9" cy="7" r="4" /> <path d="M22 21v-2a4 4 0 0 0-3-3.87" /> <path d="M16 3.13a4 4 0 0 1 0 7.75" />',
+        add: '<path d="m11 17 2 2a1 1 0 1 0 3-3" /> <path d="m14 14 2.5 2.5a1 1 0 1 0 3-3l-3.88-3.88a3 3 0 0 0-4.24 0l-.88.88a1 1 0 1 1-3-3l2.81-2.81a5.79 5.79 0 0 1 7.06-.87l.47.28a2 2 0 0 0 1.42.25L21 4" /> <path d="m21 3 1 11h-2" /> <path d="M3 3 2 14l6.5 6.5a1 1 0 1 0 3-3" /> <path d="M3 4h8" />',
+        approve: '<circle cx="12" cy="12" r="10" /> <path d="m9 12 2 2 4-4" />',
+        saving:
+          '<path d="M19 5c-1.5 0-2.8 1.4-3 2-3.5-1.5-11-.3-11 5 0 1.8 0 3 2 4.5V20h4v-2h3v2h4v-4c1-.5 1.7-1 2-2h2v-4h-2c0-1-.5-1.5-1-2V5z" /> <path d="M2 9v1c0 1.1.9 2 2 2h1" /> <path d="M16 11h.01" />',
+        due: '<path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z" /> <path d="M14 2v4a2 2 0 0 0 2 2h4" /> <path d="M10 9H8" /> <path d="M16 13H8" /> <path d="M16 17H8" />',
+        collect:
+          '<path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1" /> <path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4" />',
+        mine: '<circle cx="12" cy="12" r="10" /> <polyline points="12 6 12 12 16 14" />',
+        bank: '<line x1="3" x2="21" y1="22" y2="22" /> <line x1="6" x2="6" y1="18" y2="11" /> <line x1="10" x2="10" y1="18" y2="11" /> <line x1="14" x2="14" y1="18" y2="11" /> <line x1="18" x2="18" y1="18" y2="11" /> <polygon points="12 2 20 7 4 7" />',
+        today:
+          '<path d="M8 2v4" /> <path d="M16 2v4" /> <rect width="18" height="18" x="3" y="4" rx="2" /> <path d="M3 10h18" /> <path d="m9 16 2 2 4-4" />',
+        month:
+          '<path d="M8 2v4" /> <path d="M16 2v4" /> <rect width="18" height="18" x="3" y="4" rx="2" /> <path d="M3 10h18" /> <path d="M8 14h.01" /> <path d="M12 14h.01" /> <path d="M16 14h.01" /> <path d="M8 18h.01" /> <path d="M12 18h.01" /> <path d="M16 18h.01" />',
+        userplus:
+          '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" /> <circle cx="9" cy="7" r="4" /> <line x1="19" x2="19" y1="8" y2="14" /> <line x1="22" x2="16" y1="11" y2="11" />',
+        cash: '<rect width="20" height="12" x="2" y="6" rx="2" /> <circle cx="12" cy="12" r="2" /> <path d="M6 12h.01M18 12h.01" />',
+        back: '<path d="m12 19-7-7 7-7" /> <path d="M19 12H5" />',
+        check: '<path d="M20 6 9 17l-5-5" />',
+        warn: '<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3" /> <path d="M12 9v4" /> <path d="M12 17h.01" />',
+      };
+      const I = (k, s = 20) =>
+        `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none">${ICONS[k]}</svg>`;
+
+      Object.assign(ICONS, {
+        plus: '<path d="M5 12h14" /><path d="M12 5v14" />',
+        camera:
+          '<path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3z" /><circle cx="12" cy="13" r="3" />',
+        doc: '<path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z" /><path d="M14 2v4a2 2 0 0 0 2 2h4" />',
+        fund: '<path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1" /><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4" />',
+        trash:
+          '<path d="M3 6h18" /><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6" /><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />',
+      });
+      function menu() {
+        const T =
+          role === "admin"
+            ? [
+                ["home", "ড্যাশবোর্ড", "home"],
+                ["members", "সদস্য", "members"],
+                ["add", "নতুন ঋণ", "add"],
+                ["approve", "অনুমোদন", "approve"],
+                ["fund", "তহবিল", "fund"],
+                ["saving", "সঞ্চয়", "saving"],
+                ["due", "বকেয়া", "due"],
+              ]
+            : [
+                ["home", "ড্যাশবোর্ড", "home"],
+                ["members", "সদস্য", "members"],
+                ["collect", "কিস্তি আদায়", "collect"],
+                ["mine", "আমার জমা", "mine"],
+                ["saving", "সঞ্চয়", "saving"],
+                ["due", "বকেয়া", "due"],
+              ];
+        const n = pendList().length;
+        document.getElementById("menu").innerHTML = T.map(
+          ([k, l, i]) =>
+            `<button onclick="go('${k}')" class="pill ${tab === k && !open ? "on" : ""} relative py-3 text-sm font-medium flex flex-col items-center gap-1"><span>${I(i, 22)}</span>${l}${(k === "approve" || k === "mine") && n ? `<span class="absolute top-1.5 right-2 bg-burnt text-white text-xs rounded-full px-1.5">${bn(n)}</span>` : ""}</button>`,
+        ).join("");
+      }
+      function pendList() {
+        const l = [];
+        db.forEach((m) =>
+          ["m", "w"].forEach((k) =>
+            arr(m, k).forEach((p, i) => {
+              if (p && p.s === "p" && (role !== "field" || p.by === user.u))
+                l.push({ m, i, k });
+            }),
+          ),
+        );
+        return l;
+      }
+      const stat = (l, v, ic) =>
+        `<div class="card p-4"><div style="color:#CC4A3A">${I(ic, 24)}</div><div class="text-sm text-gray-400 mt-1">${l}</div><div class="text-2xl font-bold mt-1">${v}</div></div>`;
+      const R = (l, v, c = "") =>
+        `<div class="flex justify-between py-1.5 ${c}"><span>${l}</span><b>${v}</b></div>`;
+      const row = (m) => {
+        const c = calc(m),
+          done = isComplete(m);
+        return `<button onclick="go('members','${m.id}')" class="card w-full p-4 flex justify-between items-center text-left"><div><div class="font-semibold text-lg">${m.name}${done ? ' <span class="text-xs font-semibold px-2 py-0.5 rounded-full" style="background:rgba(21,128,61,0.12);color:#15803d">সম্পন্ন</span>' : ""}</div><div class="text-sm text-gray-400">${m.id} • ${bn(ok(m))}/${bn(calc(m).per)} কিস্তি${!done && (pend(m, "m") || pend(m, "w")) ? ' • <span class="text-amber-400">অপেক্ষমাণ</span>' : ""}</div></div><div class="text-right"><div class="font-bold text-lg">${done ? tk(0) : tk(c.total - c.kisti * ok(m))}</div><div class="text-xs text-gray-400">${done ? "ঋণ পরিশোধিত" : "ঋণের অবশিষ্ট"}</div></div></button>`;
+      };
+      function totals() {
+        let day = 0,
+          mon = 0,
+          out = 0,
+          sav = 0,
+          col = 0,
+          prc = 0,
+          inc = 0,
+          exI = 0,
+          savc = 0,
+          pay = 0,
+          pa = 0,
+          mp = 0,
+          ma = 0;
+        const t = today(),
+          mo = t.slice(0, 7);
+        db.forEach((m) => {
+          const c = calc(m);
+          out += m.principal;
+          exI += c.interest;
+          ["m", "w"].forEach((k) =>
+            arr(m, k).forEach((p) => {
+              if (!p) return;
+              const a = amt(m, k);
+              const me = user && p.by === user.u;
+              if (p.s === "p") {
+                pa += a;
+                if (me) mp += a;
+                return;
+              }
+              if (me && p.d.slice(0, 7) === mo) ma += a;
+              if (k === "m") {
+                col += c.kisti;
+                prc += (c.kisti * m.principal) / c.total;
+                inc += c.kisti - (c.kisti * m.principal) / c.total;
+                if (m.sf === "m") savc += m.shonchoy;
+              } else {
+                savc += m.shonchoy;
+              }
+              if (p.d === t) day += a;
+              if (p.d.slice(0, 7) === mo) mon += a;
+            }),
+          );
+          sav += m.shonchoy * (m.sf === "w" ? okw(m) : ok(m)); // savings collected so far
+          if (isComplete(m)) pay += c.payout;
+        });
+        const inv = fd.inv.reduce((a, x) => a + x.amt, 0),
+          ex = fd.exp.reduce((a, x) => a + x.amt, 0);
+        return {
+          day,
+          mon,
+          out,
+          sav,
+          col,
+          prc,
+          inc,
+          exI,
+          savc,
+          pay,
+          pa,
+          mp,
+          ma,
+          inv,
+          ex,
+          cap: inv - out + prc,
+          net: inc - ex,
+        };
+      }
+      function home() {
+        const T = totals(),
+          adm = role === "admin";
+        const DD = dueData(),
+          base = adm
+            ? `${stat("মোট সদস্য", bn(db.length), "members")}${stat("আজকের আদায়", tk(T.day), "today")}${stat("এ মাসের আদায়", tk(T.mon), "month")}${stat("অনুমোদনের অপেক্ষায়", tk(T.pa), "mine")}`
+            : `${stat("মোট সদস্য", bn(db.length), "members")}${stat("বকেয়া সদস্য", bn(DD.length), "due")}${stat("আমার অপেক্ষমাণ জমা", tk(T.mp), "mine")}${stat("আমার অনুমোদিত (এ মাস)", tk(T.ma), "approve")}`;
+        const qa = (f, ic, t) =>
+          `<button onclick="${f}" class="btn bg-burnt inline-flex items-center justify-center gap-2" style="color:#fff">${I(ic, 18)}${t}</button>`;
+        return `<h2 class="text-2xl font-bold">ড্যাশবোর্ড</h2><p class="text-gray-400 mb-3">${RL[role]} হিসেবে দেখছেন</p>
+ <div class="stats grid grid-cols-2 gap-3">${base}${adm ? stat("মোট সঞ্চয় জমা", tk(T.sav), "saving") + stat("হাতে থাকা মূলধন", tk(T.cap), "fund") : ""}</div>
+ ${adm ? `<h3 class="font-semibold mt-6 mb-2">ঋণ ও মুনাফার সারসংক্ষেপ</h3><div class="card p-4 text-sm"><div class="font-semibold" style="color:#CC4A3A">ঋণের আসল</div>${R("প্রদান", tk(T.out))}${R("আদায়", tk(T.prc), "text-green-300")}${R("বাকি", tk(T.out - T.prc), "text-red-300")}<div class="font-semibold mt-3 pt-3 border-t border-black/10" style="color:#CC4A3A">সুদের মুনাফা</div>${R("প্রত্যাশিত", tk(T.exI))}${R("আদায়", tk(T.inc), "text-green-300")}${R("বাকি", tk(T.exI - T.inc), "text-red-300")}<p class="text-xs text-gray-500 mt-2">শুধু অনুমোদিত আদায় ধরা হয়।</p></div>` : ""}
+ <h3 class="font-semibold mt-6 mb-2">দ্রুত কাজ</h3><div class="grid grid-cols-2 gap-2.5">${adm ? qa("go('add')", "userplus", "নতুন সদস্য") + qa("go('approve')", "approve", "অনুমোদন") : qa("go('collect')", "cash", "টাকা আদায়") + qa("go('mine')", "mine", "আমার জমা")}</div>
+ ${adm ? `<h3 class="font-semibold mt-6 mb-2">হিসাব খাতা</h3><div class="card p-4 text-sm">${R("ডেবিট: ঋণ প্রদান", tk(T.out), "text-red-300")}${R("ডেবিট: খরচ", tk(T.ex), "text-red-300")}${R("ডেবিট: সঞ্চয় ফেরত", tk(T.pay), "text-red-300")}${R("ক্রেডিট: বিনিয়োগ", tk(T.inv), "text-green-300")}${R("ক্রেডিট: কিস্তি আদায়", tk(T.col), "text-green-300")}${R("ক্রেডিট: সঞ্চয় আদায়", tk(T.savc), "text-green-300")}</div>` : ""}
+ ${adm ? "" : `<h3 class="font-semibold mt-6 mb-2">বকেয়া তালিকা</h3><div class="space-y-3">${DD.slice(0, 3).map(dueRow).join("") || '<p class="text-gray-400">কোনো বকেয়া নেই।</p>'}</div>`}<h3 class="font-semibold mt-6 mb-2">সদস্যদের সংক্ষিপ্ত তালিকা</h3><div class="space-y-3">${db.slice(0, 3).map(row).join("")}</div>`;
+      }
+      const cellOf = (m, k, p, i) => {
+        const d = dt(m, k, i),
+          late = !p && d <= new Date();
+        const cl = p
+          ? p.s === "a"
+            ? "bg-green-600"
+            : "bg-amber-500"
+          : late
+            ? "bg-red-600/80"
+            : "bg-black/5";
+        const tx = p
+          ? p.s === "a"
+            ? `<span class="inline-flex items-center gap-1">${I("check", 13)}জমা</span>`
+            : "অপেক্ষমাণ"
+          : late
+            ? "বকেয়া"
+            : "আসন্ন";
+        const col = p
+          ? p.s === "a"
+            ? "#fff"
+            : "#000"
+          : late
+            ? "#fff"
+            : "#374151";
+        return `<button onclick="tap('${m.id}',${i},'${k}')" class="m ${cl}" style="color:${col}"><div class="font-semibold">${k === "w" ? bn(i + 1) + " সপ্তাহ" : m.sf === "w" ? bn(i + 1) + " সপ্তাহ" : MON[d.getMonth()]}</div><div class="text-xs opacity-80">${tx}</div></button>`;
+      };
+      function members() {
+        if (open) {
+          const m = db.find((x) => x.id === open),
+            c = calc(m),
+            w = m.sf === "w",
+            done = isComplete(m);
+          return `<button onclick="go('members')" class="mb-3 inline-flex items-center gap-1.5" style="color:#CC4A3A">${I("back", 16)}সদস্য তালিকা</button>
+  ${done ? `<div class="card p-4 mb-3 flex items-center gap-3" style="background:rgba(21,128,61,0.08);border-color:rgba(21,128,61,0.25)"><span style="color:#15803d">${I("check", 20)}</span><div><div class="font-semibold" style="color:#15803d">ঋণ সম্পন্ন</div><div class="text-sm text-gray-400">সব কিস্তি পরিশোধ হয়েছে। সঞ্চয় ফেরতযোগ্য: ${tk(c.payout)}</div></div></div>` : ""}
+  <div class="card p-4"><div class="text-2xl font-bold">${m.name}</div><div class="text-gray-400 text-sm">${m.id} • ${bn(m.phone)} • ${m.addr}</div>
+  <div class="grid grid-cols-2 gap-y-3 mt-4 text-sm"><div><div class="text-gray-400">আসল</div><b class="text-lg">${tk(m.principal)}</b></div><div><div class="text-gray-400">সুদ (২০% বার্ষিক)</div><b class="text-lg">${tk(c.interest)}</b></div><div><div class="text-gray-400">${w ? "সাপ্তাহিক" : "মাসিক"} কিস্তি</div><b class="text-lg">${tk(c.kisti)}</b></div><div><div class="text-gray-400">${w ? "সাপ্তাহিক" : "মাসিক"} সঞ্চয়</div><b class="text-lg">${tk(m.shonchoy)}</b></div></div>
+  <div class="mt-4 p-3 rounded-xl" style="background:rgba(204,74,58,0.1)">${R((nsf === "w" ? "সাপ্তাহিক" : "মাসিক") + " কিস্তি", tk(c.kisti))}${m.shonchoy ? R((w ? "সাপ্তাহিক" : "মাসিক") + " সঞ্চয়", tk(m.shonchoy)) : ""}</div></div>
+  <h3 class="font-semibold mt-5 mb-2">কিস্তির তালিকা (${bn(c.per)} ${w ? "সপ্তাহ" : "মাস"})</h3><div class="mgrid grid grid-cols-3 gap-2">${m.paid.map((p, i) => cellOf(m, "m", p, i)).join("")}</div>
+  ${m.shonchoy && w ? `<h3 class="font-semibold mt-5 mb-2">সাপ্তাহিক সঞ্চয় (${bn(c.per)} সপ্তাহ)</h3><div class="grid grid-cols-3 md:grid-cols-6 gap-2">${m.wk.map((p, i) => cellOf(m, "w", p, i)).join("")}</div>` : ""}
+  <p class="text-xs text-gray-500 mt-2">${role === "field" ? "ট্যাপ করে আদায় জমা দিন। অ্যাডমিন অনুমোদন করলে চূড়ান্ত হবে।" : "অপেক্ষমাণে ট্যাপ করে অনুমোদন করুন। অনুমোদিত বাতিল করতে কারণ ও পাসওয়ার্ড লাগবে।"}</p>
+  ${m.shonchoy ? `<div class="mt-4 text-sm text-gray-300">সঞ্চয় জমা: <b>${tk(m.shonchoy * (w ? okw(m) : ok(m)))}</b> • শেষে ফেরত ${tk(c.payout)}</div>` : ""}
+  ${m.docs && m.docs.length ? `<h3 class="font-semibold mt-5 mb-2">ডকুমেন্ট</h3><div class="space-y-2">${m.docs.map((d, i) => `<button onclick="viewDoc('${m.id}',${i})" class="card w-full p-2 flex items-center gap-2 text-sm text-left">${d.type === "image" ? `<img src="${d.url}" style="width:44px;height:44px;object-fit:cover;border-radius:8px">` : I("doc", 26)}<span class="truncate">${d.name}</span></button>`).join("")}</div>` : ""}
+  ${
+    m.log && m.log.length
+      ? `<h3 class="font-semibold mt-5 mb-2">কার্যবিবরণী</h3><div class="card p-3 text-xs text-gray-400 space-y-1.5">${m.log
+          .slice(0, 5)
+          .map((x) => `<div>${x}</div>`)
+          .join("")}</div>`
+      : ""
+  }`;
+        }
+        return `<h2 class="text-2xl font-bold mb-3">সদস্য</h2><input id="q" placeholder="আইডি, নাম বা ফোন নম্বর" oninput="filt(this.value)" class="inp mb-3"><div id="list" class="space-y-3">${db.map(row).join("")}</div>`;
+      }
+      function viewDoc(id, i) {
+        const d = db.find((x) => x.id === id).docs[i];
+        sheet(
+          `<div class="font-semibold mb-3 truncate">${d.name}</div>${d.type === "image" ? `<img src="${d.url}" style="width:100%;border-radius:12px">` : `<a href="${d.url}" download="${d.name}" class="btn bg-burnt block" style="color:#fff">ফাইল ডাউনলোড</a>`}<button onclick="closeSheet()" class="btn bg-black/5 w-full mt-3">বন্ধ করুন</button>`,
+        );
+      }
+      const norm = (s) =>
+        String(s || "")
+          .toLowerCase()
+          .replace(/[০-৯]/g, (d) => "০১২৩৪৫৬৭৮৯".indexOf(d))
+          .replace(/\s+/g, " ")
+          .trim();
+      function filt(v) {
+        const q = norm(v);
+        document.getElementById("list").innerHTML =
+          db
+            .filter(
+              (m) =>
+                !q ||
+                norm(m.id).includes(q) ||
+                norm(m.name).includes(q) ||
+                norm(m.phone).includes(q),
+            )
+            .map(row)
+            .join("") ||
+          '<p class="text-gray-400">কোনো সদস্য পাওয়া যায়নি।</p>';
+      }
+      function tap(id, i, k) {
+        const m = db.find((x) => x.id === id),
+          p = arr(m, k)[i];
+        if (done && k !== "w") return toast("ঋণ সম্পন্ন হয়েছে");
+        if (role === "field") {
+          if (p && p.s === "p") return toast("অ্যাডমিনের অনুমোদনের অপেক্ষায়");
+          if (p) return toast("অনুমোদিত আদায় শুধু অ্যাডমিন বদলাতে পারেন");
+          if (i !== nextA(m, k)) return toast("আগের আদায় আগে করুন");
+          if (pend(m, k)) return toast("আগের আদায় অনুমোদনের অপেক্ষায়");
+          return openCollect(id, i, k);
+        }
+        if (!p) return toast("আদায় করবেন ফিল্ড কর্মী");
+        return p.s === "p" ? openApprove(id, i, k) : openUndo(id, i, k);
+      }
+      const head = (t, m, k, i) =>
+        `<div class="text-xl font-bold">${t}</div><div class="text-gray-400 mt-1">${m.name} • ${lab(m, k, i)}</div>`;
+      const pinF = () =>
+        `<label class="lbl mt-4" for="pin">নিশ্চিত করতে আপনার পাসওয়ার্ড দিন</label><input id="pin" type="password" autocomplete="off" placeholder="পাসওয়ার্ড" class="inp"><div id="err" class="text-red-400 text-sm mt-2 min-h-5"></div>`;
+      const bad = (t) => {
+        document.getElementById("err").textContent = t;
+        return false;
+      };
+      const pinOk = () =>
+        document.getElementById("pin").value === user.p ||
+        bad("পাসওয়ার্ড সঠিক নয়");
+      const q3 = (id, i, k) => `'${id}',${i},'${k}'`;
+      function openCollect(id, i, k) {
+        const m = db.find((x) => x.id === id);
+        sheet(
+          `${head("আদায়", m, k, i)}<div class="mt-4 p-3 rounded-xl flex justify-between" style="background:rgba(204,74,58,0.1)"><span>দিতে হবে</span><b>${tk(amt(m, k))}</b></div><label class="lbl mt-4">যে টাকা নিলেন (নিজে লিখুন)</label><input id="amt" type="number" inputmode="numeric" placeholder="৳" class="inp">${pinF()}<div class="grid grid-cols-2 gap-3 mt-3"><button onclick="closeSheet()" class="btn bg-black/5">বাতিল</button><button onclick="doCollect(${q3(id, i, k)})" class="btn bg-green-600" style="color:#fff">জমা দিন</button></div>`,
+        );
+      }
+      function doCollect(id, i, k) {
+        const m = db.find((x) => x.id === id),
+          a = amt(m, k);
+        if (+document.getElementById("amt").value !== a)
+          return bad("টাকার পরিমাণ মিলছে না, ঠিক " + tk(a) + " লিখুন");
+        if (!pinOk()) return;
+        arr(m, k)[i] = { d: today(), s: "p", by: user.u };
+        logIt(m, `${lab(m, k, i)} ${tk(a)} জমা (অপেক্ষমাণ)`);
+        save();
+        closeSheet();
+        render();
+        toast("জমা হয়েছে, অনুমোদনের অপেক্ষায়");
+      }
+      function openApprove(id, i, k) {
+        const m = db.find((x) => x.id === id),
+          c = calc(m),
+          p = arr(m, k)[i];
+        sheet(
+          `${head("আদায় অনুমোদন", m, k, i)}<div class="mt-4 card p-3 text-sm">${R("পরিমাণ", tk(amt(m, k)))}${k === "m" ? R("মাসিক কিস্তি", tk(c.kisti)) : R((m.sf === "w" ? "সাপ্তাহিক" : "মাসিক") + " সঞ্চয়", tk(m.shonchoy))}${R("তারিখ", bn(p.d))}</div>${pinF()}<div class="grid grid-cols-2 gap-3 mt-3"><button onclick="doApprove(${q3(id, i, k)},0)" class="btn bg-red-600/80" style="color:#fff">প্রত্যাখ্যান</button><button onclick="doApprove(${q3(id, i, k)},1)" class="btn bg-green-600" style="color:#fff">অনুমোদন</button></div>`,
+        );
+      }
+      function doApprove(id, i, k, yes) {
+        if (!pinOk()) return;
+        const m = db.find((x) => x.id === id);
+        if (yes) {
+          arr(m, k)[i].s = "a";
+          logIt(m, `${lab(m, k, i)} অনুমোদিত`);
+        } else {
+          arr(m, k)[i] = null;
+          logIt(m, `${lab(m, k, i)} প্রত্যাখ্যাত`);
+        }
+        save();
+        closeSheet();
+        render();
+        toast(yes ? "অনুমোদিত হয়েছে" : "প্রত্যাখ্যান করা হয়েছে");
+      }
+      function openUndo(id, i, k) {
+        const m = db.find((x) => x.id === id);
+        sheet(
+          `${head("আদায় বাতিল", m, k, i)}<div class="mt-3 p-3 rounded-xl bg-red-500/15 text-sm text-red-700 flex items-start gap-2"><span class="mt-0.5">${I("warn", 16)}</span><span>অনুমোদিত আদায় বাতিল করলে হিসাব বদলে যাবে। কারণ লিখতে হবে।</span></div><label class="lbl mt-4">বাতিলের কারণ</label><input id="why" placeholder="কারণ লিখুন" class="inp">${pinF()}<div class="grid grid-cols-2 gap-3 mt-3"><button onclick="closeSheet()" class="btn bg-black/5">থাক</button><button onclick="doUndo(${q3(id, i, k)})" class="btn bg-red-600" style="color:#fff">বাতিল করুন</button></div>`,
+        );
+      }
+      function doUndo(id, i, k) {
+        const w = document.getElementById("why").value.trim();
+        if (w.length < 3) return bad("কারণ লিখুন");
+        if (!pinOk()) return;
+        const m = db.find((x) => x.id === id);
+        arr(m, k)[i] = null;
+        logIt(m, `${lab(m, k, i)} বাতিল, কারণ: ${w}`);
+        save();
+        closeSheet();
+        render();
+        toast("আদায় বাতিল হয়েছে");
+      }
+      function add() {
+        docs = [];
+        nsf = "m";
+        const f = (l, id, h) =>
+          `<div><label class="lbl" for="${id}">${l}</label>${h}</div>`;
+        return `<h2 class="text-2xl font-bold mb-4">নতুন সদস্য ও ঋণ</h2><div class="space-y-4">
+ ${f("নাম", "n", '<input id="n" placeholder="সদস্যের নাম" class="inp">')}${f("ফোন নম্বর", "p", '<input id="p" type="tel" placeholder="০১৭XXXXXXXX" class="inp">')}${f("ঠিকানা", "a", '<input id="a" placeholder="গ্রাম / এলাকা" class="inp">')}
+ ${f("ঋণের পরিমাণ (৳)", "pr", '<input id="pr" type="number" inputmode="numeric" placeholder="যেমন ১৫০০০" oninput="prev()" class="inp">')}
+ ${f("সঞ্চয়ের ধরন", "sf-m", '<div class="grid grid-cols-2 gap-2"><button id="sf-m" onclick="setSf(\'m\')" class="pill on py-3 font-medium">মাসিক</button><button id="sf-w" onclick="setSf(\'w\')" class="pill py-3 font-medium">সাপ্তাহিক</button></div>')}
+ ${f("সঞ্চয়ের পরিমাণ (৳)", "s", '<input id="s" type="number" inputmode="numeric" placeholder="যেমন ২০০" oninput="prev()" class="inp">')}
+ <div id="pv" class="card p-4 text-sm text-gray-300">ঋণের পরিমাণ লিখলে হিসাব এখানে দেখা যাবে।</div>
+ <div><label class="lbl">ডকুমেন্ট (সর্বোচ্চ ৫টি)</label><div class="grid grid-cols-2 gap-2"><label class="btn bg-black/5 inline-flex items-center justify-center gap-2">${I("camera", 18)}ছবি তুলুন<input type="file" accept="image/*" capture="environment" class="hidden" onchange="addFiles(this)"></label><label class="btn bg-black/5 inline-flex items-center justify-center gap-2">${I("doc", 18)}ফাইল বাছাই<input type="file" multiple accept="image/*,.pdf,.doc,.docx" class="hidden" onchange="addFiles(this)"></label></div><div id="dl" class="space-y-2 mt-2"></div></div>
+ <button onclick="create()" class="btn bg-burnt w-full" style="color:#fff">সদস্য যোগ করুন</button></div>`;
+      }
+      function setSf(v) {
+        nsf = v;
+        ["m", "w"].forEach((k) =>
+          document.getElementById("sf-" + k).classList.toggle("on", k === v),
+        );
+        prev();
+      }
+      function addFiles(inp) {
+        [...inp.files].forEach((f) => {
+          if (docs.length >= 5) return toast("সর্বোচ্চ ৫টি ফাইল");
+          const r = new FileReader();
+          r.onload = () => {
+            if (f.type.startsWith("image/")) {
+              const im = new Image();
+              im.onload = () => {
+                const s = Math.min(1, 900 / Math.max(im.width, im.height)),
+                  c = document.createElement("canvas");
+                c.width = im.width * s;
+                c.height = im.height * s;
+                c.getContext("2d").drawImage(im, 0, 0, c.width, c.height);
+                docs.push({
+                  name: f.name,
+                  type: "image",
+                  url: c.toDataURL("image/jpeg", 0.6),
+                });
+                rd();
+              };
+              im.src = r.result;
+            } else if (f.size > 600000) toast("ফাইল বড় (সর্বোচ্চ ৬০০ KB)");
+            else {
+              docs.push({ name: f.name, type: "file", url: r.result });
+              rd();
+            }
+          };
+          r.readAsDataURL(f);
+        });
+        inp.value = "";
+      }
+      function rd() {
+        document.getElementById("dl").innerHTML = docs
+          .map(
+            (d, i) =>
+              `<div class="card p-2 flex items-center gap-2 text-sm">${d.type === "image" ? `<img src="${d.url}" style="width:40px;height:40px;object-fit:cover;border-radius:8px">` : I("doc", 24)}<span class="flex-1 truncate">${d.name}</span><button onclick="docs.splice(${i},1);rd()" class="text-red-300 px-3">✕</button></div>`,
+          )
+          .join("");
+      }
+      function prev() {
+        const P = +document.getElementById("pr").value || 0,
+          S = +document.getElementById("s").value || 0;
+        const c = calc({ principal: P, shonchoy: S, sf: nsf, start: today() });
+        document.getElementById("pv").innerHTML = P
+          ? `${R("সুদ (২০% বার্ষিক, " + bn(TERM) + " মাসের মেয়াদ)", tk(c.interest))}${R("মোট পরিশোধ", tk(c.total))}${R((nsf === "w" ? "সাপ্তাহিক" : "মাসিক") + " কিস্তি (ঋণ)", tk(c.kisti))}${S ? R((nsf === "w" ? "সাপ্তাহিক" : "মাসিক") + " সঞ্চয়", tk(S)) : ""}${S ? R("শেষে সঞ্চয় ফেরত (" + bn(c.per) + (nsf === "w" ? " সপ্তাহ" : " মাস") + ")", tk(c.payout)) : ""}`
+          : "ঋণের পরিমাণ লিখলে হিসাব এখানে দেখা যাবে।";
+      }
+      function create() {
+        const v = (i) => document.getElementById(i).value.trim();
+        if (!v("n") || !+v("pr")) {
+          toast("নাম ও ঋণের পরিমাণ দিন");
+          return;
+        }
+        const m = {
+          id: "M-" + (1001 + db.length),
+          name: v("n"),
+          phone: v("p"),
+          addr: v("a"),
+          principal: +v("pr"),
+          shonchoy: +v("s") || 0,
+          sf: nsf,
+          start: today(),
+          log: [],
+          docs: docs.slice(),
+          paid: Array(nsf === "w" ? W(m) : TERM).fill(null),
+        };
+        m.wk = nsf === "w" ? Array(W(m)).fill(null) : [];
+        logIt(m, "নতুন সদস্য ও ঋণ যোগ");
+        db.push(m);
+        save();
+        go("members", m.id);
+      }
+      function items() {
+        const l = [];
+        db.forEach((m) => {
+          ["m", "w"].forEach((k) => {
+            if (k === "w" && m.sf !== "w") return;
+            const i = nextA(m, k);
+            if (i >= 0) l.push({ m, k, i });
+          });
+        });
+        return l;
+      }
+      function collect() {
+        const l = items();
+        return `<h2 class="text-2xl font-bold mb-3">কিস্তি আদায়</h2><div class="space-y-3">${l.map(({ m, k, i }) => `<div class="card p-4 flex justify-between items-center"><div><div class="font-semibold text-lg">${m.name}</div><div class="text-sm text-gray-400">${lab(m, k, i)} • ${tk(amt(m, k))}</div></div>${pend(m, k) ? '<span class="text-amber-400 text-sm">অপেক্ষমাণ</span>' : `<button onclick="openCollect(${q3(m.id, i, k)})" class="btn bg-green-600 text-sm">আদায়</button>`}</div>`).join("") || '<p class="text-gray-400">সব আদায় হয়েছে।</p>'}</div>`;
+      }
+      function approve() {
+        const l = pendList();
+        return `<h2 class="text-2xl font-bold mb-3">অনুমোদন</h2><div class="space-y-3">${l.map(({ m, i, k }) => `<div class="card p-4 flex justify-between items-center"><div><div class="font-semibold text-lg">${m.name}</div><div class="text-sm text-gray-400">${lab(m, k, i)} • ${tk(amt(m, k))}</div></div><button onclick="openApprove(${q3(m.id, i, k)})" class="btn bg-burnt text-white text-sm">দেখুন</button></div>`).join("") || '<p class="text-gray-400">অপেক্ষমাণ কোনো আদায় নেই।</p>'}</div>`;
+      }
+      function mine() {
+        const l = pendList();
+        return `<h2 class="text-2xl font-bold mb-3">আমার জমা</h2><p class="text-gray-400 text-sm mb-3">অ্যাডমিনের অনুমোদনের অপেক্ষায় আছে</p><div class="space-y-3">${l.map(({ m, i, k }) => `<div class="card p-4 flex justify-between"><div><div class="font-semibold text-lg">${m.name}</div><div class="text-sm text-gray-400">${lab(m, k, i)}</div></div><div class="text-right"><b class="text-lg">${tk(amt(m, k))}</b><div class="text-xs text-amber-400">অপেক্ষমাণ</div></div></div>`).join("") || '<p class="text-gray-400">কিছু অপেক্ষমাণ নেই।</p>'}</div>`;
+      }
+      function saving() {
+        return `<h2 class="text-2xl font-bold mb-3">সঞ্চয়</h2><div class="space-y-3">${db.map((m) => `<div class="card p-4 flex justify-between"><div><div class="font-semibold text-lg">${m.name}</div><div class="text-sm text-gray-400">${m.sf === "w" ? "সপ্তাহে" : "মাসে"} ${tk(m.shonchoy)}</div></div><div class="text-right"><div class="font-bold text-lg">${tk(m.shonchoy * (m.sf === "w" ? okw(m) : ok(m)))}</div><div class="text-xs text-gray-400">জমা</div></div></div>`).join("")}</div>`;
+      }
+      function dueData() {
+        const now = new Date();
+        return db
+          .map((m) => {
+            let n = 0,
+              w = 0,
+              lm = -1,
+              lw = -1;
+            m.paid.forEach((p, i) => {
+              const due =
+                m.sf === "w" ? addD(m.start, 7 * i) : addM(m.start, i);
+              if (!p && due <= now) n++;
+              if (p && p.s === "a") lm = i;
+            });
+            (m.wk || []).forEach((p, i) => {
+              if (!p && addD(m.start, 7 * i) <= now) w++;
+              if (p && p.s === "a") lw = i;
+            });
+            return { m, n, w, lm, lw };
+          })
+          .filter((x) => x.n + x.w > 0);
+      }
+      const dueRow = ({ m, n, w, lm, lw }) =>
+        `<button onclick="go('members','${m.id}')" class="card w-full p-4 flex justify-between items-center text-left"><div><div class="font-semibold text-lg">${m.name}</div><div class="text-sm text-gray-400">${n ? bn(n) + " মাসের কিস্তি" : ""}${n && w ? " • " : ""}${w ? bn(w) + " সপ্তাহের সঞ্চয়" : ""} বকেয়া</div><div class="text-xs mt-1" style="color:#CC4A3A">${n ? (lm >= 0 ? "সর্বশেষ কিস্তি জমা: " + (m.sf === "w" ? bn(lm + 1) + " নং সপ্তাহ" : MON[dt(m, "m", lm).getMonth()] + " মাস") : "এখনো কোনো কিস্তি জমা হয়নি") : ""}${n && w ? " • " : ""}${w ? (lw >= 0 ? "সর্বশেষ সঞ্চয়: " + bn(lw + 1) + " নং সপ্তাহ" : "এখনো কোনো সঞ্চয় জমা হয়নি") : ""}</div></div><b class="text-red-300 text-lg">${tk(n * calc(m).monthly + w * m.shonchoy)}</b></button>`;
+      function due() {
+        return `<h2 class="text-2xl font-bold mb-3">বকেয়া রিপোর্ট</h2><div class="space-y-3">${dueData().map(dueRow).join("") || '<p class="text-gray-400">কোনো বকেয়া নেই।</p>'}</div>`;
+      }
+      function fund() {
+        const T = totals(),
+          li = (k, x) =>
+            `<div class="card p-3 flex justify-between items-center"><div><div class="font-semibold">${tk(x.amt)}</div><div class="text-xs text-gray-400">${bn(x.d)}${x.cat ? " • " + x.cat : ""}${x.note ? " • " + x.note : ""}</div></div><button onclick="openDelFund('${k}','${x.id}')" class="text-red-300 p-3">${I("trash", 20)}</button></div>`;
+        return `<h2 class="text-2xl font-bold mb-3">তহবিল</h2><div class="stats grid grid-cols-2 gap-3">${stat("মোট বিনিয়োগ", tk(T.inv), "bank")}${stat("মোট খরচ", tk(T.ex), "cash")}</div><div class="card p-4 mt-3 text-sm"><div class="font-semibold" style="color:#CC4A3A">মূলধন (আসল)</div>${R("বিনিয়োগ", tk(T.inv))}${R("− ঋণ প্রদান", tk(T.out), "text-red-300")}${R("+ আসল ফেরত", tk(T.prc), "text-green-300")}<div class="flex justify-between py-2 mt-1 border-t border-black/10 font-bold"><span>হাতে থাকা মূলধন</span><span class="${T.cap < 0 ? "text-red-300" : ""}">${tk(T.cap)}</span></div></div><div class="card p-4 mt-3 text-sm"><div class="font-semibold" style="color:#CC4A3A">মুনাফা (সুদ)</div>${R("সুদ আদায়", tk(T.inc), "text-green-300")}${R("− খরচ", tk(T.ex), "text-red-300")}<div class="flex justify-between py-2 mt-1 border-t border-black/10 font-bold"><span>নিট মুনাফা</span><span class="${T.net < 0 ? "text-red-300" : ""}">${tk(T.net)}</span></div></div>
+ <div class="grid grid-cols-2 gap-2.5 mt-4"><button onclick="openFund('inv')" class="btn bg-burnt inline-flex items-center justify-center gap-2" style="color:#fff">${I("plus", 18)}বিনিয়োগ</button><button onclick="openFund('exp')" class="btn bg-burnt inline-flex items-center justify-center gap-2" style="color:#fff">${I("plus", 18)}খরচ</button></div>
+ <h3 class="font-semibold mt-5 mb-2">বিনিয়োগ</h3><div class="space-y-2">${fd.inv.map((x) => li("inv", x)).join("") || '<p class="text-gray-400 text-sm">কিছু নেই।</p>'}</div><h3 class="font-semibold mt-5 mb-2">খরচ</h3><div class="space-y-2">${fd.exp.map((x) => li("exp", x)).join("") || '<p class="text-gray-400 text-sm">কিছু নেই।</p>'}</div>`;
+      }
+      function openFund(k) {
+        sheet(
+          `<div class="text-xl font-bold mb-3">${k === "inv" ? "বিনিয়োগ যোগ" : "খরচ যোগ"}</div><label class="lbl">তারিখ</label><input id="fdt" type="date" value="${today()}" class="inp"><label class="lbl mt-3">পরিমাণ (৳)</label><input id="fam" type="number" inputmode="numeric" class="inp">${k === "exp" ? '<label class="lbl mt-3">ধরন</label><select id="fct" class="inp"><option>বেতন</option><option>ভাড়া</option><option>অন্যান্য</option></select>' : ""}<label class="lbl mt-3">নোট (ঐচ্ছিক)</label><input id="fnt" class="inp"><div id="err" class="text-red-400 text-sm mt-2 min-h-5"></div><div class="grid grid-cols-2 gap-3 mt-3"><button onclick="closeSheet()" class="btn bg-black/5">বাতিল</button><button onclick="saveFund('${k}')" class="btn bg-burnt" style="color:#fff">সংরক্ষণ</button></div>`,
+        );
+      }
+      function saveFund(k) {
+        const a = +document.getElementById("fam").value,
+          d = document.getElementById("fdt").value;
+        if (!a || a <= 0 || !d) return bad("তারিখ ও পরিমাণ দিন");
+        const x = {
+          id: k[0] + Date.now(),
+          d,
+          amt: a,
+          note: document.getElementById("fnt").value.trim(),
+        };
+        if (k === "exp") x.cat = document.getElementById("fct").value;
+        fd[k].push(x);
+        fd[k].sort((p, q) => q.d.localeCompare(p.d));
+        save();
+        closeSheet();
+        render();
+        toast("যোগ হয়েছে");
+      }
+      function openDelFund(k, id) {
+        const x = fd[k].find((y) => y.id === id);
+        sheet(
+          `<div class="text-xl font-bold">এন্ট্রি মুছুন</div><div class="text-gray-400 mt-1">${tk(x.amt)} • ${bn(x.d)}</div><label class="lbl mt-4">কারণ</label><input id="why" placeholder="কারণ লিখুন" class="inp">${pinF()}<div class="grid grid-cols-2 gap-3 mt-3"><button onclick="closeSheet()" class="btn bg-black/5">থাক</button><button onclick="doDelFund('${k}','${id}')" class="btn bg-red-600" style="color:#fff">মুছুন</button></div>`,
+        );
+      }
+      function doDelFund(k, id) {
+        if (document.getElementById("why").value.trim().length < 3)
+          return bad("কারণ লিখুন");
+        if (!pinOk()) return;
+        fd[k] = fd[k].filter((y) => y.id !== id);
+        save();
+        closeSheet();
+        render();
+        toast("মুছে ফেলা হয়েছে");
+      }
+      function render() {
+        const L = document.getElementById("login"),
+          Ap = document.getElementById("app");
+        if (!user) {
+          L.style.display = "flex";
+          Ap.style.display = "none";
+          document.getElementById("lp").value = "";
+          return;
+        }
+        L.style.display = "none";
+        Ap.style.display = "";
+        document.getElementById("whoRole").textContent =
+          RL[role] + " • " + user.u;
+        menu();
+        const V = {
+          home,
+          members,
+          add,
+          collect,
+          approve,
+          mine,
+          saving,
+          due,
+          fund,
+        };
+        if (
+          role === "field" &&
+          (tab === "add" || tab === "approve" || tab === "fund")
+        )
+          tab = "home";
+        document.getElementById("view").innerHTML = V[tab]();
+      }
+      render();
+    </script>
+  </body>
+</html>
