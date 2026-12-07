@@ -7,42 +7,22 @@
       content="width=device-width,initial-scale=1,viewport-fit=cover"
     />
     <title>কিস্তিপ্লাস ডেমো</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
       href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap"
       rel="stylesheet"
     />
     <script src="https://cdn.tailwindcss.com"></script>
     <style>
-      @font-face {
-        font-family: "MyBn";
-        src: url("myfont.ttf") format("truetype");
-        font-weight: 400;
-        font-display: swap;
-      }
-      /* no Medium file: 500 uses Regular */
-      @font-face {
-        font-family: "MyBn";
-        src: url("myfont.ttf") format("truetype");
-        font-weight: 500;
-        font-display: swap;
-      }
-      @font-face {
-        font-family: "MyBn";
-        src: url("myfont-semibold.ttf") format("truetype");
-        font-weight: 600;
-        font-display: swap;
-      }
-      @font-face {
-        font-family: "MyBn";
-        src: url("myfont-bold.ttf") format("truetype");
-        font-weight: 700;
-        font-display: swap;
-      }
       body {
-        font-family: "MyBn", "Hind Siliguri", system-ui, sans-serif;
-        /* fixes broken Bengali glyph spacing at small sizes on Linux/Windows */
-        text-rendering: geometricPrecision;
+        font-family:
+          "Hind Siliguri", "Noto Sans Bengali", "Nirmala UI",
+          "Bangla Sangam MN", system-ui, sans-serif;
+        text-rendering: optimizeLegibility;
+        font-synthesis: none;
         -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
         letter-spacing: 0;
         background: #f0f2f5;
         color: #111;
@@ -53,13 +33,6 @@
       }
       body .text-xs {
         font-size: 13px;
-      }
-      #app {
-        max-width: 430px;
-        margin: 0 auto;
-        min-height: 100vh;
-        background: #f8f9fb;
-        padding-bottom: 40px;
       }
       .logo {
         display: block;
@@ -168,28 +141,68 @@
       select {
         appearance: none;
       }
-      @media (min-width: 1024px) {
-        body {
-          background: #e8eaed;
+      /* ---------- layout: fluid, never boxed ---------- */
+      :root {
+        --hdr: 73px;
+      }
+      body {
+        background: #f8f9fb;
+      }
+      #app {
+        max-width: none;
+        margin: 0;
+        width: 100%;
+        min-height: 100vh;
+        background: #f8f9fb;
+        padding-bottom: 40px;
+      }
+      @media (min-width: 640px) and (max-width: 1023px) {
+        #menu {
+          grid-template-columns: repeat(
+            auto-fit,
+            minmax(120px, 1fr)
+          ) !important;
         }
-        #app {
-          max-width: 1180px;
-          margin: 24px auto;
-          border-radius: 24px;
-          overflow: hidden;
+        #view,
+        #app > p {
+          padding-left: 24px !important;
+          padding-right: 24px !important;
+        }
+        .mgrid {
+          grid-template-columns: repeat(
+            auto-fill,
+            minmax(110px, 1fr)
+          ) !important;
+        }
+        #view .space-y-3 {
           display: grid;
-          grid-template-columns: 260px 1fr;
+          grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+          gap: 12px;
+        }
+        #view .space-y-3 > * {
+          margin: 0 !important;
+        }
+      }
+      @media (min-width: 1024px) {
+        #app {
+          display: grid;
+          grid-template-columns: 260px minmax(0, 1fr);
           grid-template-rows: auto 1fr auto;
-          min-height: calc(100vh - 48px);
+          min-height: 100vh;
           padding-bottom: 0;
         }
         #app > header {
           grid-column: 1/-1;
           grid-row: 1;
+          position: sticky;
+          top: 0;
+          z-index: 20;
           display: flex;
           align-items: center;
           justify-content: space-between;
           gap: 24px;
+          padding-left: 24px !important;
+          padding-right: 24px !important;
         }
         #app > header select {
           margin-top: 0;
@@ -199,7 +212,13 @@
           grid-template-columns: 1fr !important;
           align-content: start;
           grid-row: 2;
+          position: sticky;
+          top: var(--hdr);
+          align-self: start;
+          height: calc(100vh - var(--hdr));
+          overflow: auto;
           padding: 20px 16px !important;
+          background: #fff;
           border-right: 1px solid #e2e6ec;
         }
         #menu button {
@@ -212,7 +231,8 @@
         #view {
           grid-column: 2;
           grid-row: 2;
-          padding: 24px 32px !important;
+          min-width: 0;
+          padding: 28px 32px !important;
         }
         #app > p {
           grid-column: 1/-1;
@@ -220,10 +240,24 @@
           padding-bottom: 20px;
         }
         .stats {
-          grid-template-columns: repeat(3, 1fr) !important;
+          grid-template-columns: repeat(
+            auto-fit,
+            minmax(220px, 1fr)
+          ) !important;
         }
         .mgrid {
-          grid-template-columns: repeat(6, 1fr) !important;
+          grid-template-columns: repeat(
+            auto-fill,
+            minmax(110px, 1fr)
+          ) !important;
+        }
+        #view .space-y-3 {
+          display: grid;
+          grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+          gap: 12px;
+        }
+        #view .space-y-3 > * {
+          margin: 0 !important;
         }
         #sheet {
           align-items: center;
@@ -231,6 +265,202 @@
         #sheet > div {
           border-radius: 24px;
           max-width: 460px;
+        }
+      }
+      @media (min-width: 1536px) {
+        #app {
+          grid-template-columns: 280px minmax(0, 1fr);
+        }
+        #view {
+          padding: 32px 48px !important;
+        }
+      }
+
+      /* ---------- dashboard ---------- */
+      .dash {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 16px;
+      }
+      .sec-t {
+        font-weight: 600;
+        margin: 0 0 8px;
+      }
+      .hero {
+        background: linear-gradient(135deg, #cc4a3a 0%, #a93a2c 100%);
+        color: #fff;
+        border-radius: 24px;
+        padding: 20px 20px 14px;
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+        position: relative;
+        overflow: hidden;
+      }
+      .hero::after {
+        content: "";
+        position: absolute;
+        right: -60px;
+        top: -60px;
+        width: 200px;
+        height: 200px;
+        border-radius: 50%;
+        background: rgba(255, 255, 255, 0.08);
+        pointer-events: none;
+      }
+      .hero-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 12px;
+        position: relative;
+        z-index: 1;
+      }
+      .hero-l {
+        font-size: 15px;
+        opacity: 0.9;
+      }
+      .hero-v {
+        font-size: 36px;
+        font-weight: 700;
+        line-height: 1.2;
+        margin-top: 4px;
+      }
+      .hero-chip {
+        background: rgba(255, 255, 255, 0.18);
+        border-radius: 999px;
+        padding: 6px 12px;
+        font-size: 14px;
+        white-space: nowrap;
+        font-weight: 600;
+      }
+      .hero-chart {
+        margin-top: auto;
+        padding-top: 18px;
+        position: relative;
+        z-index: 1;
+      }
+      .hero-chart svg {
+        height: 110px;
+        width: 100%;
+      }
+      .hero-m {
+        display: flex;
+        justify-content: space-between;
+        font-size: 13px;
+        opacity: 0.85;
+        margin-top: 6px;
+        position: relative;
+        z-index: 1;
+      }
+      .kpis {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+      }
+      .kpi {
+        background: var(--bg);
+        border: 1px solid rgba(0, 0, 0, 0.05);
+        border-radius: 20px;
+        padding: 16px;
+        display: flex;
+        flex-direction: column;
+        min-height: 138px;
+        min-width: 0;
+      }
+      .kpi-ic {
+        width: 40px;
+        height: 40px;
+        border-radius: 12px;
+        background: #fff;
+        color: var(--fg);
+        display: grid;
+        place-items: center;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+      }
+      .kpi-l {
+        margin-top: 12px;
+        font-size: 14px;
+        color: #4b5563;
+        line-height: 1.35;
+      }
+      .kpi-v {
+        font-size: 26px;
+        font-weight: 700;
+        line-height: 1.25;
+        margin-top: 2px;
+        overflow-wrap: anywhere;
+      }
+      .kpi-sp {
+        margin-top: auto;
+        padding-top: 8px;
+      }
+      .kpi-sp svg {
+        height: 30px;
+        width: 100%;
+      }
+      .bar {
+        height: 8px;
+        background: #f1f3f5;
+        border-radius: 999px;
+        overflow: hidden;
+        margin: 8px 0 4px;
+      }
+      .bar i {
+        display: block;
+        height: 100%;
+        background: linear-gradient(90deg, #cc4a3a, #e5806f);
+        border-radius: 999px;
+      }
+      @media (min-width: 640px) {
+        .kpis {
+          grid-template-columns: repeat(3, minmax(0, 1fr));
+        }
+      }
+      @media (min-width: 1024px) {
+        .dash {
+          grid-template-columns: repeat(12, minmax(0, 1fr));
+          gap: 20px;
+        }
+        .d-hero {
+          grid-column: span 7;
+        }
+        .d-kpis {
+          grid-column: span 5;
+        }
+        .d-sum,
+        .d-led {
+          grid-column: span 6;
+        }
+        .d-qa,
+        .d-due,
+        .d-mem {
+          grid-column: 1/-1;
+        }
+        .kpis {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+          height: 100%;
+        }
+        .hero-chart svg {
+          height: 170px;
+        }
+        .hero-v {
+          font-size: 44px;
+        }
+        .d-qa .qa-grid {
+          grid-template-columns: repeat(
+            auto-fill,
+            minmax(220px, 280px)
+          ) !important;
+        }
+      }
+      @media (min-width: 1536px) {
+        .d-hero,
+        .d-kpis {
+          grid-column: span 6;
+        }
+        .kpis {
+          grid-template-columns: repeat(3, minmax(0, 1fr));
         }
       }
 
@@ -321,6 +551,154 @@
         font-size: 15.5px;
         padding: 12px 20px;
       }
+
+      /* ---------- mobile bottom tab bar ---------- */
+      #tabbar {
+        display: none;
+      }
+      @media (max-width: 1023px) {
+        #menu {
+          display: none !important;
+        }
+        #app {
+          padding-bottom: calc(84px + env(safe-area-inset-bottom));
+        }
+        #tabbar {
+          display: grid;
+          grid-template-columns: repeat(5, 1fr);
+          position: fixed;
+          left: 0;
+          right: 0;
+          bottom: 0;
+          z-index: 40;
+          background: rgba(255, 255, 255, 0.96);
+          backdrop-filter: blur(8px);
+          border-top: 1px solid #e2e6ec;
+          padding: 6px 6px calc(6px + env(safe-area-inset-bottom));
+        }
+        #tabbar button {
+          position: relative;
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+          gap: 2px;
+          padding: 2px 0;
+          font-size: 12px;
+          font-weight: 600;
+          color: #6b7280;
+        }
+        #tabbar .ic {
+          display: grid;
+          place-items: center;
+          width: 52px;
+          height: 30px;
+          border-radius: 999px;
+        }
+        #tabbar button.on {
+          color: #cc4a3a;
+        }
+        #tabbar button.on .ic {
+          background: #fff1ef;
+        }
+        #tabbar .bdg {
+          position: absolute;
+          top: -2px;
+          left: 50%;
+          margin-left: 8px;
+          background: #cc4a3a;
+          color: #fff;
+          font-size: 11px;
+          line-height: 16px;
+          min-width: 16px;
+          padding: 0 4px;
+          border-radius: 999px;
+        }
+        #toast {
+          bottom: calc(92px + env(safe-area-inset-bottom));
+        }
+      }
+
+      /* ---------- header: sticky, CTA, icon logout ---------- */
+      #app > header {
+        position: sticky;
+        top: 0;
+        z-index: 30;
+      }
+      #whoRole {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .hdr-cta {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        min-height: 44px;
+        padding: 0 16px;
+        border-radius: 999px;
+        background: #cc4a3a;
+        color: #fff;
+        font-size: 14px;
+        font-weight: 600;
+        white-space: nowrap;
+      }
+      .hdr-cta:hover {
+        background: #b13f31;
+      }
+      .hdr-icon {
+        width: 44px;
+        height: 44px;
+        display: grid;
+        place-items: center;
+        border-radius: 50%;
+        border: 1px solid rgba(0, 0, 0, 0.2);
+        background: rgba(0, 0, 0, 0.06);
+        color: #111;
+      }
+      @media (max-width: 1023px) {
+        #view {
+          padding-top: 20px;
+        }
+      }
+      @media (max-width: 400px) {
+        #app > header .min-w-0.inline-flex {
+          padding-left: 12px;
+          padding-right: 12px;
+          gap: 8px;
+        }
+        .hdr-cta {
+          padding: 0 12px;
+        }
+      }
+
+      /* ---------- clickable dashboard cards ---------- */
+      button.kpi {
+        position: relative;
+        width: 100%;
+        text-align: left;
+        cursor: pointer;
+        font: inherit;
+        transition:
+          transform 0.15s ease,
+          box-shadow 0.15s ease;
+      }
+      button.kpi:active,
+      .hero:active {
+        transform: scale(0.98);
+      }
+      @media (hover: hover) {
+        button.kpi:hover {
+          transform: translateY(-2px);
+          box-shadow: 0 8px 20px rgba(0, 0, 0, 0.08);
+        }
+      }
+      .kpi-go {
+        position: absolute;
+        top: 16px;
+        right: 14px;
+        color: var(--fg);
+        opacity: 0.55;
+      }
     </style>
   </head>
   <body>
@@ -332,7 +710,7 @@
         <div class="flex items-center justify-between gap-3">
           <div class="flex items-center gap-2.5 min-w-0">
             <div
-              class="shrink-0 inline-flex items-center gap-3 px-4 rounded-full"
+              class="min-w-0 inline-flex items-center gap-3 px-4 rounded-full"
               style="border: 1.5px solid #e2e6ec; min-height: 44px"
             >
               <!-- <svg
@@ -371,7 +749,7 @@
                   flex: none;
                 "
               ></div>
-              <div class="flex flex-col" style="gap: 2px">
+              <div class="flex flex-col min-w-0" style="gap: 2px">
                 <div
                   class="brand-title"
                   style="
@@ -390,11 +768,36 @@
               </div>
             </div>
           </div>
-          <button onclick="logout()" class="hdr-btn shrink-0">লগআউট</button>
+          <div class="flex items-center gap-2 shrink-0">
+            <button id="hdrCta" class="hdr-cta"></button>
+            <button
+              onclick="logout()"
+              class="hdr-icon"
+              aria-label="লগআউট"
+              title="লগআউট"
+            >
+              <svg
+                width="20"
+                height="20"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+                <polyline points="16 17 21 12 16 7" />
+                <line x1="21" x2="9" y1="12" y2="12" />
+              </svg>
+            </button>
+          </div>
         </div>
       </header>
       <nav id="menu" class="grid grid-cols-3 gap-2.5 p-4"></nav>
       <main id="view" class="px-4"></main>
+      <nav id="tabbar" aria-label="প্রধান মেনু"></nav>
       <p class="px-5 mt-6 text-xs text-gray-500">
         এটি ডেমো। তথ্য শুধু এই ব্রাউজারে থাকে, আসল হিসাব হিসেবে ব্যবহার করবেন
         না।
@@ -779,6 +1182,7 @@
         `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none">${ICONS[k]}</svg>`;
 
       Object.assign(ICONS, {
+        chev: '<path d="m9 18 6-6-6-6" />',
         plus: '<path d="M5 12h14" /><path d="M12 5v14" />',
         camera:
           '<path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3z" /><circle cx="12" cy="13" r="3" />',
@@ -812,6 +1216,27 @@
           ([k, l, i]) =>
             `<button onclick="go('${k}')" class="pill ${tab === k && !open ? "on" : ""} relative py-3 text-sm font-medium flex flex-col items-center gap-1"><span>${I(i, 22)}</span>${l}${(k === "approve" || k === "mine") && n ? `<span class="absolute top-1.5 right-2 bg-burnt text-white text-xs rounded-full px-1.5">${bn(n)}</span>` : ""}</button>`,
         ).join("");
+        ICONS.more =
+          '<circle cx="5" cy="12" r="1" /><circle cx="12" cy="12" r="1" /><circle cx="19" cy="12" r="1" />';
+        const P =
+          role === "admin"
+            ? ["home", "members", "add", "approve"]
+            : ["home", "members", "collect", "mine"];
+        const short = { home: "হোম", collect: "আদায়" };
+        window._more = T.filter(([k]) => !P.includes(k));
+        document.getElementById("tabbar").innerHTML =
+          T.filter(([k]) => P.includes(k))
+            .map(
+              ([k, l, i]) =>
+                `<button onclick="go('${k}')" class="${tab === k && !open ? "on" : ""}"><span class="ic">${I(i, 22)}</span>${short[k] || l}${(k === "approve" || k === "mine") && n ? `<span class="bdg">${bn(n)}</span>` : ""}</button>`,
+            )
+            .join("") +
+          `<button onclick="moreSheet()" class="${window._more.some(([k]) => k === tab) && !open ? "on" : ""}"><span class="ic">${I("more", 22)}</span>আরও</button>`;
+      }
+      function moreSheet() {
+        sheet(
+          `<div class="text-lg font-bold mb-3">আরও</div><div class="grid grid-cols-3 gap-2.5">${window._more.map(([k, l, i]) => `<button onclick="closeSheet();go('${k}')" class="pill ${tab === k ? "on" : ""} py-3 text-sm font-medium flex flex-col items-center gap-1"><span>${I(i, 22)}</span>${l}</button>`).join("")}</div><button onclick="closeSheet()" class="btn bg-black/5 w-full mt-4">বন্ধ করুন</button>`,
+        );
       }
       function pendList() {
         const l = [];
@@ -902,21 +1327,184 @@
           net: inc - ex,
         };
       }
+      const monthly = (valFn) => {
+        const now = new Date(),
+          keys = [],
+          labels = [];
+        for (let i = 5; i >= 0; i--) {
+          const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
+          keys.push(
+            d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0"),
+          );
+          labels.push(MON[d.getMonth()]);
+        }
+        const v = keys.map(() => 0);
+        db.forEach((m) =>
+          ["m", "w"].forEach((k) =>
+            arr(m, k).forEach((p) => {
+              if (!p || p.s !== "a") return;
+              const j = keys.indexOf(p.d.slice(0, 7));
+              if (j >= 0) v[j] += valFn(p, m, k);
+            }),
+          ),
+        );
+        return { v, labels, keys };
+      };
+      const spark = (v, { h = 36, c = "currentColor", sw = 2.5 } = {}) => {
+        const w = 120,
+          n = v.length,
+          mx = Math.max(...v, 1),
+          mn = Math.min(...v, 0),
+          x = (i) => (n > 1 ? (i * w) / (n - 1) : w / 2),
+          y = (val) => h - 4 - ((val - mn) / (mx - mn || 1)) * (h - 10);
+        let d = "";
+        v.forEach((val, i) => {
+          if (i === 0) d += `M${x(i)},${y(val)}`;
+          else {
+            const cx = (x(i - 1) + x(i)) / 2;
+            d += ` C${cx},${y(v[i - 1])} ${cx},${y(val)} ${x(i)},${y(val)}`;
+          }
+        });
+        const id = "g" + Math.random().toString(36).slice(2, 8);
+        return `<svg viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" aria-hidden="true" style="display:block"><defs><linearGradient id="${id}" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="${c}" stop-opacity=".3"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></linearGradient></defs><path d="${d} L${w},${h} L0,${h} Z" fill="url(#${id})"/><path d="${d}" fill="none" stroke="${c}" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg>`;
+      };
+      const kpi = (l, v, ic, tone, sp, to) =>
+        `<button onclick="${to}" class="kpi" style="--bg:${tone[0]};--fg:${tone[1]}"><span class="kpi-go">${I("chev", 18)}</span><div class="kpi-ic">${I(ic, 22)}</div><div class="kpi-l">${l}</div><div class="kpi-v">${v}</div>${sp ? `<div class="kpi-sp">${spark(sp, { c: tone[1] })}</div>` : ""}</button>`;
+      const bar = (p) =>
+        `<div class="bar"><i style="width:${Math.max(0, Math.min(100, Math.round(p * 100)))}%"></i></div><div class="text-xs text-gray-500 mb-2">${bn(Math.round(p * 100))}% আদায়</div>`;
       function home() {
         const T = totals(),
-          adm = role === "admin";
-        const DD = dueData(),
-          base = adm
-            ? `${stat("মোট সদস্য", bn(db.length), "members")}${stat("আজকের আদায়", tk(T.day), "today")}${stat("এ মাসের আদায়", tk(T.mon), "month")}${stat("অনুমোদনের অপেক্ষায়", tk(T.pa), "mine")}`
-            : `${stat("মোট সদস্য", bn(db.length), "members")}${stat("বকেয়া সদস্য", bn(DD.length), "due")}${stat("আমার অপেক্ষমাণ জমা", tk(T.mp), "mine")}${stat("আমার অনুমোদিত (এ মাস)", tk(T.ma), "approve")}`;
+          adm = role === "admin",
+          DD = dueData(),
+          mine = (p) => user && p.by === user.u;
+        const val = (p, m, k) =>
+          amt(m, k) + (k === "m" && m.sf === "m" ? m.shonchoy : 0);
+        const coll = monthly((p, m, k) => (adm || mine(p) ? val(p, m, k) : 0));
+        const savS = monthly((p, m, k) =>
+          k === "w" || m.sf === "m" ? m.shonchoy : 0,
+        );
+        const memS = coll.keys.map(
+          (k) => db.filter((m) => m.start.slice(0, 7) <= k).length,
+        );
+        let all = 0;
+        db.forEach((m) =>
+          ["m", "w"].forEach((k) =>
+            arr(m, k).forEach((p) => {
+              if (p && p.s === "a" && (adm || mine(p))) all += val(p, m, k);
+            }),
+          ),
+        );
+        const hero = `<div class="hero" role="button" tabindex="0" onclick="goColl('all')" style="cursor:pointer"><div class="hero-row"><div><div class="hero-l">${adm ? "মোট আদায় (কিস্তি ও সঞ্চয়)" : "আমার মোট আদায়"}</div><div class="hero-v">${tk(all)}</div></div><div class="hero-chip">${adm ? "আজ " + tk(T.day) : "অপেক্ষমাণ " + tk(T.mp)}</div></div><div class="hero-chart">${spark(coll.v, { c: "#fff", h: 110, sw: 3 })}</div><div class="hero-m">${coll.labels.map((l) => `<span>${l}</span>`).join("")}</div></div>`;
+        const tone = {
+          blue: ["#eef4ff", "#2563eb"],
+          green: ["#ecfdf3", "#15803d"],
+          amber: ["#fff7e6", "#b45309"],
+          red: ["#fff1ef", "#cc4a3a"],
+          violet: ["#f5f0ff", "#7c3aed"],
+          teal: ["#e8f7f5", "#0f766e"],
+        };
+        const kp = adm
+          ? kpi(
+              "মোট সদস্য",
+              bn(db.length),
+              "members",
+              tone.blue,
+              memS,
+              "go('members')",
+            ) +
+            kpi(
+              "আজকের আদায়",
+              tk(T.day),
+              "today",
+              tone.green,
+              null,
+              "goColl('today')",
+            ) +
+            kpi(
+              "এ মাসের আদায়",
+              tk(T.mon),
+              "month",
+              tone.amber,
+              null,
+              "goColl('month')",
+            ) +
+            kpi(
+              "অনুমোদনের অপেক্ষায়",
+              tk(T.pa),
+              "mine",
+              tone.red,
+              null,
+              "go('approve')",
+            ) +
+            kpi(
+              "মোট সঞ্চয় জমা",
+              tk(T.sav),
+              "saving",
+              tone.violet,
+              savS.v,
+              "go('saving')",
+            ) +
+            kpi(
+              "হাতে থাকা মূলধন",
+              tk(T.cap),
+              "fund",
+              tone.teal,
+              null,
+              "go('fund')",
+            )
+          : kpi(
+              "মোট সদস্য",
+              bn(db.length),
+              "members",
+              tone.blue,
+              memS,
+              "go('members')",
+            ) +
+            kpi(
+              "বকেয়া সদস্য",
+              bn(DD.length),
+              "due",
+              tone.amber,
+              null,
+              "go('due')",
+            ) +
+            kpi(
+              "আমার অপেক্ষমাণ জমা",
+              tk(T.mp),
+              "mine",
+              tone.red,
+              null,
+              "go('mine')",
+            ) +
+            kpi(
+              "আমার অনুমোদিত (এ মাস)",
+              tk(T.ma),
+              "approve",
+              tone.green,
+              null,
+              "goColl('month')",
+            );
         const qa = (f, ic, t) =>
           `<button onclick="${f}" class="btn bg-burnt inline-flex items-center justify-center gap-2" style="color:#fff">${I(ic, 18)}${t}</button>`;
+        const sum = adm
+          ? `<div class="d-sum"><h3 class="sec-t">ঋণ ও মুনাফার সারসংক্ষেপ</h3><div class="card p-4 text-sm"><div class="font-semibold" style="color:#CC4A3A">ঋণের আসল</div>${bar(T.out ? T.prc / T.out : 0)}${R("প্রদান", tk(T.out))}${R("আদায়", tk(T.prc), "text-green-300")}${R("বাকি", tk(T.out - T.prc), "text-red-300")}<div class="font-semibold mt-3 pt-3 border-t border-black/10" style="color:#CC4A3A">সুদের মুনাফা</div>${bar(T.exI ? T.inc / T.exI : 0)}${R("প্রত্যাশিত", tk(T.exI))}${R("আদায়", tk(T.inc), "text-green-300")}${R("বাকি", tk(T.exI - T.inc), "text-red-300")}<p class="text-xs text-gray-500 mt-2">শুধু অনুমোদিত আদায় ধরা হয়।</p></div></div>`
+          : "";
+        const led = adm
+          ? `<div class="d-led"><h3 class="sec-t">হিসাব খাতা</h3><div class="card p-4 text-sm">${R("ডেবিট: ঋণ প্রদান", tk(T.out), "text-red-300")}${R("ডেবিট: খরচ", tk(T.ex), "text-red-300")}${R("ডেবিট: সঞ্চয় ফেরত", tk(T.pay), "text-red-300")}${R("ক্রেডিট: বিনিয়োগ", tk(T.inv), "text-green-300")}${R("ক্রেডিট: কিস্তি আদায়", tk(T.col), "text-green-300")}${R("ক্রেডিট: সঞ্চয় আদায়", tk(T.savc), "text-green-300")}</div></div>`
+          : "";
+        const due = adm
+          ? ""
+          : `<div class="d-due"><h3 class="sec-t">বকেয়া তালিকা</h3><div class="space-y-3">${DD.slice(0, 3).map(dueRow).join("") || '<p class="text-gray-400">কোনো বকেয়া নেই।</p>'}</div></div>`;
         return `<h2 class="text-2xl font-bold">ড্যাশবোর্ড</h2><p class="text-gray-400 mb-3">${RL[role]} হিসেবে দেখছেন</p>
- <div class="stats grid grid-cols-2 gap-3">${base}${adm ? stat("মোট সঞ্চয় জমা", tk(T.sav), "saving") + stat("হাতে থাকা মূলধন", tk(T.cap), "fund") : ""}</div>
- ${adm ? `<h3 class="font-semibold mt-6 mb-2">ঋণ ও মুনাফার সারসংক্ষেপ</h3><div class="card p-4 text-sm"><div class="font-semibold" style="color:#CC4A3A">ঋণের আসল</div>${R("প্রদান", tk(T.out))}${R("আদায়", tk(T.prc), "text-green-300")}${R("বাকি", tk(T.out - T.prc), "text-red-300")}<div class="font-semibold mt-3 pt-3 border-t border-black/10" style="color:#CC4A3A">সুদের মুনাফা</div>${R("প্রত্যাশিত", tk(T.exI))}${R("আদায়", tk(T.inc), "text-green-300")}${R("বাকি", tk(T.exI - T.inc), "text-red-300")}<p class="text-xs text-gray-500 mt-2">শুধু অনুমোদিত আদায় ধরা হয়।</p></div>` : ""}
- <h3 class="font-semibold mt-6 mb-2">দ্রুত কাজ</h3><div class="grid grid-cols-2 gap-2.5">${adm ? qa("go('add')", "userplus", "নতুন সদস্য") + qa("go('approve')", "approve", "অনুমোদন") : qa("go('collect')", "cash", "টাকা আদায়") + qa("go('mine')", "mine", "আমার জমা")}</div>
- ${adm ? `<h3 class="font-semibold mt-6 mb-2">হিসাব খাতা</h3><div class="card p-4 text-sm">${R("ডেবিট: ঋণ প্রদান", tk(T.out), "text-red-300")}${R("ডেবিট: খরচ", tk(T.ex), "text-red-300")}${R("ডেবিট: সঞ্চয় ফেরত", tk(T.pay), "text-red-300")}${R("ক্রেডিট: বিনিয়োগ", tk(T.inv), "text-green-300")}${R("ক্রেডিট: কিস্তি আদায়", tk(T.col), "text-green-300")}${R("ক্রেডিট: সঞ্চয় আদায়", tk(T.savc), "text-green-300")}</div>` : ""}
- ${adm ? "" : `<h3 class="font-semibold mt-6 mb-2">বকেয়া তালিকা</h3><div class="space-y-3">${DD.slice(0, 3).map(dueRow).join("") || '<p class="text-gray-400">কোনো বকেয়া নেই।</p>'}</div>`}<h3 class="font-semibold mt-6 mb-2">সদস্যদের সংক্ষিপ্ত তালিকা</h3><div class="space-y-3">${db.slice(0, 3).map(row).join("")}</div>`;
+ <div class="dash">
+  <div class="d-hero">${hero}</div>
+  <div class="d-kpis"><div class="kpis">${kp}</div></div>
+  ${sum}
+  ${led}
+  <div class="d-qa"><h3 class="sec-t">দ্রুত কাজ</h3><div class="qa-grid grid grid-cols-2 gap-2.5">${adm ? qa("go('add')", "userplus", "নতুন সদস্য") + qa("go('approve')", "approve", "অনুমোদন") : qa("go('collect')", "cash", "টাকা আদায়") + qa("go('mine')", "mine", "আমার জমা")}</div></div>
+  ${due}
+  <div class="d-mem"><h3 class="sec-t">সদস্যদের সংক্ষিপ্ত তালিকা</h3><div class="space-y-3">${db.slice(0, 3).map(row).join("")}</div></div>
+ </div>`;
       }
       const cellOf = (m, k, p, i) => {
         const d = dt(m, k, i),
@@ -944,6 +1532,44 @@
             : "#374151";
         return `<button onclick="tap('${m.id}',${i},'${k}')" class="m ${cl}" style="color:${col}"><div class="font-semibold">${k === "w" ? bn(i + 1) + " সপ্তাহ" : m.sf === "w" ? bn(i + 1) + " সপ্তাহ" : MON[d.getMonth()]}</div><div class="text-xs opacity-80">${tx}</div></button>`;
       };
+      let cf = "today";
+      function goColl(f) {
+        cf = f;
+        go("colls");
+      }
+      function colls() {
+        const adm = role === "admin",
+          t = today(),
+          mo = t.slice(0, 7),
+          rows = [];
+        db.forEach((m) =>
+          ["m", "w"].forEach((k) =>
+            arr(m, k).forEach((p, i) => {
+              if (!p || p.s !== "a" || (!adm && p.by !== user.u)) return;
+              if (cf === "today" && p.d !== t) return;
+              if (cf === "month" && p.d.slice(0, 7) !== mo) return;
+              const a =
+                amt(m, k) +
+                (cf === "all" && k === "m" && m.sf === "m" ? m.shonchoy : 0);
+              rows.push({ m, k, i, p, a });
+            }),
+          ),
+        );
+        rows.sort((x, y) => y.p.d.localeCompare(x.p.d));
+        const sum = rows.reduce((s, r) => s + r.a, 0);
+        const T = {
+          today: "আজকের আদায়",
+          month: adm ? "এ মাসের আদায়" : "আমার অনুমোদিত (এ মাস)",
+          all: adm ? "মোট আদায়" : "আমার মোট আদায়",
+        };
+        const chip = (k, l) =>
+          `<button onclick="goColl('${k}')" class="pill px-4 py-2 text-sm font-medium ${cf === k ? "on" : ""}">${l}</button>`;
+        return `<button onclick="go('home')" class="text-sm text-gray-500 mb-2 inline-flex items-center gap-1">${I("back", 16)}ড্যাশবোর্ড</button>
+<h2 class="text-2xl font-bold">${T[cf]}</h2>
+<div class="flex gap-2 my-3">${chip("today", "আজ")}${chip("month", "এ মাস")}${chip("all", "সব")}</div>
+<div class="card p-4 mb-3 flex justify-between items-center"><span class="text-gray-500">${bn(rows.length)}টি আদায়</span><b class="text-xl" style="color:#CC4A3A">${tk(sum)}</b></div>
+<div class="space-y-3">${rows.map(({ m, k, i, p, a }) => `<button onclick="go('members','${m.id}')" class="card w-full p-4 flex justify-between items-center text-left"><div><div class="font-semibold text-lg">${m.name}</div><div class="text-sm text-gray-400">${lab(m, k, i)} • ${bn(p.d)}${adm ? " • " + p.by : ""}</div></div><b class="text-lg">${tk(a)}</b></button>`).join("") || '<p class="text-gray-400">এখনো কোনো আদায় নেই।</p>'}</div>`;
+      }
       function members() {
         if (open) {
           const m = db.find((x) => x.id === open),
@@ -1226,7 +1852,7 @@
           .filter((x) => x.n + x.w > 0);
       }
       const dueRow = ({ m, n, w, lm, lw }) =>
-        `<button onclick="go('members','${m.id}')" class="card w-full p-4 flex justify-between items-center text-left"><div><div class="font-semibold text-lg">${m.name}</div><div class="text-sm text-gray-400">${n ? bn(n) + " মাসের কিস্তি" : ""}${n && w ? " • " : ""}${w ? bn(w) + " সপ্তাহের সঞ্চয়" : ""} বকেয়া</div><div class="text-xs mt-1" style="color:#CC4A3A">${n ? (lm >= 0 ? "সর্বশেষ কিস্তি জমা: " + (m.sf === "w" ? bn(lm + 1) + " নং সপ্তাহ" : MON[dt(m, "m", lm).getMonth()] + " মাস") : "এখনো কোনো কিস্তি জমা হয়নি") : ""}${n && w ? " • " : ""}${w ? (lw >= 0 ? "সর্বশেষ সঞ্চয়: " + bn(lw + 1) + " নং সপ্তাহ" : "এখনো কোনো সঞ্চয় জমা হয়নি") : ""}</div></div><b class="text-red-300 text-lg">${tk(n * calc(m).monthly + w * m.shonchoy)}</b></button>`;
+        `<button onclick="go('members','${m.id}')" class="card w-full p-4 flex justify-between items-center text-left"><div><div class="font-semibold text-lg">${m.name}</div><div class="text-sm text-gray-400">${n ? bn(n) + " মাসের কিস্তি" : ""}${n && w ? " • " : ""}${w ? bn(w) + " সপ্তাহের সঞ্চয়" : ""} বকেয়া</div><div class="text-xs mt-1" style="color:#CC4A3A">${n ? (lm >= 0 ? "সর্বশেষ কিস্তি জমা: " + (m.sf === "w" ? bn(lm + 1) + " নং সপ্তাহ" : MON[dt(m, "m", lm).getMonth()] + " মাস") : "এখনো কোনো কিস্তি জমা হয়নি") : ""}${n && w ? " • " : ""}${w ? (lw >= 0 ? "সর্বশেষ সঞ্চয়: " + bn(lw + 1) + " নং সপ্তাহ" : "এখনো কোনো সঞ্চয় জমা হয়নি") : ""}</div></div><b class="text-red-300 text-lg">${tk(n * calc(m).kisti + w * m.shonchoy)}</b></button>`;
       function due() {
         return `<h2 class="text-2xl font-bold mb-3">বকেয়া রিপোর্ট</h2><div class="space-y-3">${dueData().map(dueRow).join("") || '<p class="text-gray-400">কোনো বকেয়া নেই।</p>'}</div>`;
       }
@@ -1290,7 +1916,17 @@
         Ap.style.display = "";
         document.getElementById("whoRole").textContent =
           RL[role] + " • " + user.u;
+        const cta = document.getElementById("hdrCta"),
+          adm = role === "admin";
+        cta.innerHTML =
+          I(adm ? "userplus" : "cash", 18) +
+          `<span>${adm ? "নতুন সদস্য" : "আদায়"}</span>`;
+        cta.onclick = () => go(adm ? "add" : "collect");
         menu();
+        document.documentElement.style.setProperty(
+          "--hdr",
+          document.querySelector("#app > header").offsetHeight + "px",
+        );
         const V = {
           home,
           members,
@@ -1301,6 +1937,7 @@
           saving,
           due,
           fund,
+          colls,
         };
         if (
           role === "field" &&
