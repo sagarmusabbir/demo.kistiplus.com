@@ -10,15 +10,15 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400;500;600;700&display=swap"
       rel="stylesheet"
     />
     <script src="https://cdn.tailwindcss.com"></script>
     <style>
       body {
         font-family:
-          "Hind Siliguri", "Noto Sans Bengali", "Nirmala UI",
-          "Bangla Sangam MN", system-ui, sans-serif;
+          "Noto Sans Bengali", "Nirmala UI", "Bangla Sangam MN", system-ui,
+          sans-serif;
         text-rendering: optimizeLegibility;
         font-synthesis: none;
         -webkit-font-smoothing: antialiased;
@@ -980,6 +980,7 @@
           onkeydown="if (event.key === 'Enter') doLogin();"
         />
         <div id="lerr" class="text-red-400 text-sm min-h-6 mt-2"></div>
+        <div id="quick" class="mb-3"></div>
         <button
           onclick="doLogin()"
           class="btn bg-burnt w-full mt-2"
@@ -1012,7 +1013,13 @@
       // Static accounts: edit these before sending to the client
       const USERS = [
         { u: "admin", p: "admin123", role: "admin" },
-        { u: "worker", p: "worker123", role: "field" },
+        { u: "worker", p: "worker123", role: "field", name: "মো. শাহীন আলম" },
+        {
+          u: "worker2",
+          p: "worker123",
+          role: "field",
+          name: "ফারজানা ইয়াসমিন",
+        },
       ];
       const RL = { admin: "অ্যাডমিন", field: "ফিল্ড কর্মী" };
       const bn = (n) => String(n).replace(/\d/g, (d) => "০১২৩৪৫৬৭৮৯"[d]);
@@ -1123,7 +1130,7 @@
             : [];
         return m;
       };
-      const seed = () => [
+      const seed0 = () => [
         mk(
           "M-1001",
           "রহিমা বেগম",
@@ -1164,12 +1171,68 @@
           4,
         ),
       ];
+      const seed = () => {
+        const a = seed0();
+        const nm = (n, name, phone, addr) => ({
+          id: "M-" + n,
+          name,
+          phone,
+          addr,
+          principal: 0,
+          shonchoy: 0,
+          sf: "m",
+          n: 0,
+          start: mkStart(0),
+          log: [],
+          docs: [],
+          paid: [],
+          wk: [],
+        });
+        a.push(
+          nm(1004, "জাহানারা খাতুন", "01711000004", "টঙ্গী, গাজীপুর"),
+          nm(1005, "মোহাম্মদ রফিক", "01711000005", "নারায়ণগঞ্জ"),
+        );
+        const nids = [
+          "1990123456789",
+          "19851234567890123",
+          "2000112233",
+          "1988765432101",
+          "19927654321098765",
+        ];
+        const nom = [
+          ["আব্দুল জব্বার", "স্বামী", "01811000001"],
+          ["রেহানা করিম", "স্ত্রী", "01811000002"],
+          ["সুমন আক্তার", "বোন", "01811000003"],
+          ["মজিবুর রহমান", "স্বামী", "01811000004"],
+          ["শাহানা বেগম", "স্ত্রী", "01811000005"],
+        ];
+        a.forEach((m, i) => {
+          m.staff = i % 2 ? "worker2" : "worker";
+          m.joined = m.start;
+          m.old = [];
+          m.nid = nids[i];
+          m.nominee = {
+            name: nom[i][0],
+            rel: nom[i][1],
+            phone: nom[i][2],
+            nid: [
+              "2001234567890",
+              "19801234567890123",
+              "1999887766",
+              "1975123456789",
+              "19881122334455667",
+            ][i],
+          };
+          m.paid.concat(m.wk).forEach((p) => p && (p.by = m.staff));
+        });
+        return a;
+      };
       let db, fd;
       try {
-        db = JSON.parse(localStorage.getItem("ngo3"));
+        db = JSON.parse(localStorage.getItem("ngo5"));
       } catch (e) {}
       try {
-        fd = JSON.parse(localStorage.getItem("ngo3f"));
+        fd = JSON.parse(localStorage.getItem("ngo5f"));
       } catch (e) {}
       if (!db || !db.length) db = seed();
       if (!fd)
@@ -1207,8 +1270,8 @@
         ];
       const save = () => {
         try {
-          localStorage.setItem("ngo3", JSON.stringify(db));
-          localStorage.setItem("ngo3f", JSON.stringify(fd));
+          localStorage.setItem("ngo5", JSON.stringify(db));
+          localStorage.setItem("ngo5f", JSON.stringify(fd));
         } catch (e) {
           toast("সংরক্ষণ হয়নি, জায়গা শেষ (ফাইল কমান)");
         }
@@ -1228,12 +1291,20 @@
           role = f.role;
         }
       } catch (e) {}
-      function pickRole(r) {
-        loginRole = r;
+      function demoFill(u) {
+        const a = USERS.find((x) => x.u === u);
+        loginRole = a.role;
         ["admin", "field"].forEach((k) =>
-          document.getElementById("rt-" + k).classList.toggle("on", k === r),
+          document
+            .getElementById("rt-" + k)
+            .classList.toggle("on", k === a.role),
         );
+        document.getElementById("lu").value = a.u;
+        document.getElementById("lp").value = a.p;
         document.getElementById("lerr").textContent = "";
+      }
+      function pickRole(r) {
+        demoFill(r === "admin" ? "admin" : "worker");
       }
       function doLogin() {
         const u = document.getElementById("lu").value.trim(),
@@ -1282,7 +1353,9 @@
         document.getElementById("sheet").style.display = "none";
       }
       const logIt = (m, t) => {
-        (m.log = m.log || []).unshift(`${bn(today())} • ${RL[role]} • ${t}`);
+        (m.log = m.log || []).unshift(
+          `${bn(today())} • ${user.name || RL[role]} • ${t}`,
+        );
       };
       function go(t, id) {
         tab = t;
@@ -1333,7 +1406,6 @@
             ? [
                 ["home", "ড্যাশবোর্ড", "home"],
                 ["members", "সদস্য", "members"],
-                ["add", "নতুন সদস্য", "userplus"],
                 ["loan", "ঋণ বিতরণ", "add"],
                 ["approve", "অনুমোদন", "approve"],
                 ["fdr", "এফডিআর", "bank"],
@@ -1360,7 +1432,7 @@
           '<circle cx="5" cy="12" r="1" /><circle cx="12" cy="12" r="1" /><circle cx="19" cy="12" r="1" />';
         const P =
           role === "admin"
-            ? ["home", "members", "add", "approve"]
+            ? ["home", "members", "loan", "approve"]
             : ["home", "members", "collect", "mine"];
         const short = { home: "হোম", collect: "আদায়" };
         window._more = T.filter(([k]) => !P.includes(k));
@@ -1525,7 +1597,7 @@
           k === "w" || m.sf === "m" ? m.shonchoy : 0,
         );
         const memS = coll.keys.map(
-          (k) => db.filter((m) => m.start.slice(0, 7) <= k).length,
+          (k) => scope().filter((m) => m.start.slice(0, 7) <= k).length,
         );
         let all = 0;
         ALL().forEach((m) =>
@@ -1547,7 +1619,7 @@
         const kp = adm
           ? kpi(
               "মোট সদস্য",
-              bn(db.length),
+              bn(scope().length),
               "members",
               tone.blue,
               memS,
@@ -1595,7 +1667,7 @@
             )
           : kpi(
               "মোট সদস্য",
-              bn(db.length),
+              bn(scope().length),
               "members",
               tone.blue,
               memS,
@@ -1636,7 +1708,7 @@
         const due = adm
           ? ""
           : `<div class="d-due"><h3 class="sec-t">বকেয়া তালিকা</h3><div class="space-y-3">${DD.slice(0, 3).map(dueRow).join("") || '<p class="text-gray-400">কোনো বকেয়া নেই।</p>'}</div></div>`;
-        return `<h2 class="text-2xl font-bold">ড্যাশবোর্ড</h2><p class="text-gray-400 mb-3">${RL[role]} হিসেবে দেখছেন</p>
+        return `<h2 class="text-2xl font-bold">ড্যাশবোর্ড</h2><p class="text-gray-400 mb-3">${user.name ? user.name + " • " : ""}${RL[role]} হিসেবে দেখছেন</p>
  <div class="dash">
   <div class="d-hero">${hero}</div>
   <div class="d-kpis"><div class="kpis">${kp}</div></div>
@@ -1644,7 +1716,7 @@
   ${led}
   <div class="d-qa"><h3 class="sec-t">দ্রুত কাজ</h3><div class="qa-grid grid grid-cols-2 gap-2.5">${adm ? qa("go('add')", "userplus", "নতুন সদস্য") + qa("go('loan')", "add", "ঋণ বিতরণ") + qa("go('approve')", "approve", "অনুমোদন") : qa("go('collect')", "cash", "টাকা আদায়") + qa("go('mine')", "mine", "আমার জমা")}</div></div>
   ${due}
-  <div class="d-mem"><h3 class="sec-t">সদস্যদের সংক্ষিপ্ত তালিকা</h3><div class="space-y-3">${db.slice(0, 3).map(row).join("")}</div></div>
+  <div class="d-mem"><h3 class="sec-t">সদস্যদের সংক্ষিপ্ত তালিকা</h3><div class="space-y-3">${scope().slice(0, 3).map(row).join("")}</div></div>
  </div>`;
       }
       const cellOf = (m, k, p, i) => {
@@ -1673,43 +1745,62 @@
             : "#374151";
         return `<button onclick="tap('${m.id}',${i},'${k}')" class="m ${cl}" style="color:${col}"><div class="font-semibold">${sep(m) ? bn(i + 1) + (m.sf === "d" ? " দিন" : " সপ্তাহ") : MON[d.getMonth()]}</div><div class="text-xs opacity-80">${tx}</div></button>`;
       };
-      let cf = "today";
+      let cf = "daily";
       function goColl(f) {
-        cf = f;
+        cf = { today: "daily", month: "monthly" }[f] || f;
         go("colls");
       }
       function colls() {
         const adm = role === "admin",
-          t = today(),
-          mo = t.slice(0, 7),
+          [ra, rb] = rrange(cf, today()),
           rows = [];
         ALL().forEach((m) =>
           ["m", "w"].forEach((k) =>
             arr(m, k).forEach((p, i) => {
-              if (!p || p.s !== "a" || (!adm && p.by !== user.u)) return;
-              if (cf === "today" && p.d !== t) return;
-              if (cf === "month" && p.d.slice(0, 7) !== mo) return;
-              const a =
-                amt(m, k) +
-                (cf === "all" && k === "m" && m.sf === "m" ? m.shonchoy : 0);
-              rows.push({ m, k, i, p, a });
+              if (
+                !p ||
+                p.s !== "a" ||
+                (!adm && p.by !== user.u) ||
+                p.d < ra ||
+                p.d > rb
+              )
+                return;
+              rows.push({
+                m,
+                k,
+                i,
+                p,
+                a:
+                  amt(m, k) +
+                  (cf === "all" && k === "m" && m.sf === "m" ? m.shonchoy : 0),
+              });
             }),
           ),
         );
         rows.sort((x, y) => y.p.d.localeCompare(x.p.d));
-        const sum = rows.reduce((s, r) => s + r.a, 0);
+        const sum = rows.reduce((t, r) => t + r.a, 0);
         const T = {
-          today: "আজকের আদায়",
-          month: adm ? "এ মাসের আদায়" : "আমার অনুমোদিত (এ মাস)",
+          daily: "আজকের আদায়",
+          weekly: "এ সপ্তাহের আদায়",
+          monthly: adm ? "এ মাসের আদায়" : "আমার অনুমোদিত (এ মাস)",
           all: adm ? "মোট আদায়" : "আমার মোট আদায়",
         };
+        const L = {
+          daily: "দৈনিক",
+          weekly: "সাপ্তাহিক",
+          monthly: "মাসিক",
+          all: "সম্পূর্ণ",
+        }[cf];
         const chip = (k, l) =>
           `<button onclick="goColl('${k}')" class="pill px-4 py-2 text-sm font-medium ${cf === k ? "on" : ""}">${l}</button>`;
+        const dl = (f, l) =>
+          `<button onclick="rp=cf;rdt=today();${f}()" class="inline-flex items-center gap-1.5 rounded-full font-semibold" style="background:#cc4a3a;color:#fff;padding:6px 14px;font-size:14px;min-height:38px">${I("doc", 16)}${l}</button>`;
         return `<button onclick="go('home')" class="text-sm text-gray-500 mb-2 inline-flex items-center gap-1">${I("back", 16)}ড্যাশবোর্ড</button>
 <h2 class="text-2xl font-bold">${T[cf]}</h2>
-<div class="flex gap-2 my-3">${chip("today", "আজ")}${chip("month", "এ মাস")}${chip("all", "সব")}</div>
+<div class="flex flex-wrap gap-2 my-3">${chip("daily", "দৈনিক")}${chip("weekly", "সাপ্তাহিক")}${chip("monthly", "মাসিক")}${chip("all", "সব")}</div>
+<div class="flex flex-wrap items-center gap-2 mb-4"><span class="text-sm text-gray-500">${L} রিপোর্ট ডাউনলোড:</span>${dl("toXlsx", "Excel")}${dl("toPdf", "PDF")}</div>
 <div class="card p-4 mb-3 flex justify-between items-center"><span class="text-gray-500">${bn(rows.length)}টি আদায়</span><b class="text-xl" style="color:#CC4A3A">${tk(sum)}</b></div>
-<div class="space-y-3">${rows.map(({ m, k, i, p, a }) => `<button onclick="go('members','${m.id}')" class="card w-full p-4 flex justify-between items-center text-left"><div><div class="font-semibold text-lg">${m.name}</div><div class="text-sm text-gray-400">${lab(m, k, i)} • ${bn(p.d)}${adm ? " • " + p.by : ""}</div></div><b class="text-lg">${tk(a)}</b></button>`).join("") || '<p class="text-gray-400">এখনো কোনো আদায় নেই।</p>'}</div>`;
+<div class="space-y-3">${rows.map(({ m, k, i, p, a }) => `<button onclick="go('members','${m.id}')" class="card w-full p-4 flex justify-between items-center text-left"><div><div class="font-semibold text-lg">${esc(m.name)}</div><div class="text-sm text-gray-400">${lab(m, k, i)} • ${bn(p.d)}${adm ? " • " + esc(staffName(p.by)) : ""}</div></div><b class="text-lg">${tk(a)}</b></button>`).join("") || '<p class="text-gray-400">এখনো কোনো আদায় নেই।</p>'}</div>`;
       }
       function members0() {
         if (open) {
@@ -1736,7 +1827,7 @@
       : ""
   }`;
         }
-        return `<h2 class="text-2xl font-bold mb-3">সদস্য</h2><input id="q" placeholder="আইডি, নাম বা ফোন নম্বর" oninput="filt(this.value)" class="inp mb-3"><div id="list" class="space-y-3">${db.map(row).join("")}</div>`;
+        return `<h2 class="text-2xl font-bold mb-3">সদস্য</h2><input id="q" placeholder="আইডি, নাম বা ফোন নম্বর" oninput="filt(this.value)" class="inp mb-3"><div id="list" class="space-y-3">${scope().map(row).join("")}</div>`;
       }
       function viewDoc(id, i) {
         const d = db.find((x) => x.id === id).docs[i];
@@ -1753,7 +1844,7 @@
       function filt(v) {
         const q = norm(v);
         document.getElementById("list").innerHTML =
-          db
+          scope()
             .filter(
               (m) =>
                 !q ||
@@ -1857,7 +1948,18 @@
         const f = (l, id, h) =>
           `<div><label class="lbl" for="${id}">${l}</label>${h}</div>`;
         return `<h2 class="text-2xl font-bold mb-4">নতুন সদস্য</h2><div class="space-y-4">
- ${f("নাম", "n", '<input id="n" placeholder="সদস্যের নাম" class="inp">')}${f("ফোন নম্বর", "p", '<input id="p" type="tel" placeholder="০১৭XXXXXXXX" class="inp">')}${f("ঠিকানা", "a", '<input id="a" placeholder="গ্রাম / এলাকা" class="inp">')}
+ ${f("নাম", "n", '<input id="n" placeholder="সদস্যের নাম" class="inp">')}${f("সদস্যের ব্যক্তিগত ফোন নম্বর", "p", '<input id="p" type="tel" placeholder="০১৭XXXXXXXX" class="inp">')}${f("ঠিকানা", "a", '<input id="a" placeholder="গ্রাম / এলাকা" class="inp">')}
+ ${f("সদস্যের জাতীয় পরিচয়পত্র নম্বর", "nid", '<input id="nid" inputmode="numeric" placeholder="১০, ১৩ বা ১৭ সংখ্যা" class="inp">')}
+ <div class="card p-4 space-y-3"><div class="font-semibold">নমিনির তথ্য</div>${f("নমিনির নাম", "nn", '<input id="nn" class="inp">')}${f("সদস্যের সাথে সম্পর্ক", "nr", '<input id="nr" placeholder="যেমন: স্বামী, ছেলে" class="inp">')}${f("নমিনির ফোন নম্বর", "np", '<input id="np" type="tel" class="inp">')}${f("নমিনির জাতীয় পরিচয়পত্র নম্বর", "nnid", '<input id="nnid" inputmode="numeric" placeholder="১০, ১৩ বা ১৭ সংখ্যা" class="inp">')}</div>
+ ${f(
+   "দায়িত্বপ্রাপ্ত ফিল্ড কর্মী",
+   "st",
+   '<select id="st" class="inp">' +
+     USERS.filter((x) => x.role === "field")
+       .map((x) => `<option value="${x.u}">${x.name}</option>`)
+       .join("") +
+     "</select>",
+ )}
  <div><label class="lbl">ডকুমেন্ট (সর্বোচ্চ ৫টি)</label><div class="grid grid-cols-2 gap-2"><label class="btn bg-black/5 inline-flex items-center justify-center gap-2">${I("camera", 18)}ছবি তুলুন<input type="file" accept="image/*" capture="environment" class="hidden" onchange="addFiles(this)"></label><label class="btn bg-black/5 inline-flex items-center justify-center gap-2">${I("doc", 18)}ফাইল বাছাই<input type="file" multiple accept="image/*,.pdf,.doc,.docx" class="hidden" onchange="addFiles(this)"></label></div><div id="dl" class="space-y-2 mt-2"></div></div>
  <button onclick="createMember()" class="btn bg-burnt w-full" style="color:#fff">সদস্য যোগ করুন</button></div>`;
       }
@@ -1937,7 +2039,7 @@
       }
       function items() {
         const l = [];
-        db.forEach((m) => {
+        scope().forEach((m) => {
           ["m", "w"].forEach((k) => {
             if (k === "w" && !sep(m)) return;
             const i = nextA(m, k);
@@ -1959,17 +2061,49 @@
         return `<h2 class="text-2xl font-bold mb-3">আমার জমা</h2><p class="text-gray-400 text-sm mb-3">অ্যাডমিনের অনুমোদনের অপেক্ষায় আছে</p><div class="space-y-3">${l.map(({ m, i, k }) => `<div class="card p-4 flex justify-between"><div><div class="font-semibold text-lg">${m.name}</div><div class="text-sm text-gray-400">${lab(m, k, i)}</div></div><div class="text-right"><b class="text-lg">${tk(amt(m, k))}</b><div class="text-xs text-amber-400">অপেক্ষমাণ</div></div></div>`).join("") || '<p class="text-gray-400">কিছু অপেক্ষমাণ নেই।</p>'}</div>`;
       }
       function saving() {
-        return `<h2 class="text-2xl font-bold mb-3">সঞ্চয়</h2><div class="space-y-3">${db
-          .filter(hasLoan)
-          .map(
-            (m) =>
-              `<div class="card p-4 flex justify-between"><div><div class="font-semibold text-lg">${m.name}</div><div class="text-sm text-gray-400">${m.sf === "d" ? "দিনে" : m.sf === "w" ? "সপ্তাহে" : "মাসে"} ${tk(m.shonchoy)}</div></div><div class="text-right"><div class="font-bold text-lg">${tk(m.shonchoy * (sep(m) ? okw(m) : ok(m)))}</div><div class="text-xs text-gray-400">জমা</div></div></div>`,
-          )
-          .join("")}</div>`;
+        return `<h2 class="text-2xl font-bold mb-3">সঞ্চয়</h2><div class="space-y-3">${
+          scope()
+            .filter(hasLoan)
+            .map(
+              (m) =>
+                `<button onclick="go('savingView','${m.id}')" class="card w-full p-4 flex justify-between items-center text-left"><div><div class="font-semibold text-lg">${m.name}</div><div class="text-sm text-gray-400">${m.sf === "d" ? "দিনে" : m.sf === "w" ? "সপ্তাহে" : "মাসে"} ${tk(m.shonchoy)}</div></div><div class="text-right"><div class="font-bold text-lg">${tk(m.shonchoy * (sep(m) ? okw(m) : ok(m)))}</div><div class="text-xs text-gray-400">জমা</div></div></button>`,
+            )
+            .join("") || '<p class="text-gray-400">কোনো সঞ্চয় নেই।</p>'
+        }</div>`;
+      }
+      function savingView() {
+        const m = scope().find((x) => x.id === open);
+        if (!m) return saving();
+        const k = sep(m) ? "w" : "m",
+          c = calc(m),
+          L = arr(m, k)
+            .map((p, i) => ({ p, i }))
+            .filter((x) => x.p)
+            .reverse();
+        const a = L.filter((x) => x.p.s === "a").length,
+          pn = L.length - a;
+        return (
+          backBtn("saving", "সঞ্চয়") +
+          `<h2 class="text-2xl font-bold mb-3">${esc(m.name)}</h2>` +
+          box("সদস্যের তথ্য", [
+            ["আইডি", m.id],
+            ["ফোন", bn(m.phone || "-")],
+            ["ঠিকানা", esc(m.addr || "-")],
+            ["দায়িত্বপ্রাপ্ত কর্মী", staffName(m.staff)],
+          ]) +
+          box("সঞ্চয়ের হিসাব", [
+            [FQ(m.sf) + " সঞ্চয়", tk(m.shonchoy)],
+            ["মোট জমা (অনুমোদিত)", tk(m.shonchoy * a)],
+            ["অপেক্ষমাণ", tk(m.shonchoy * pn)],
+            ["জমার সংখ্যা", bn(a) + "/" + bn(c.per)],
+            ["মেয়াদান্তে ফেরতযোগ্য", tk(c.payout)],
+          ]) +
+          `<h3 class="font-semibold mt-4 mb-2">জমার তালিকা</h3><div class="space-y-3">${L.map(({ p, i }) => `<div class="card p-3 flex justify-between items-center"><div><div class="font-semibold">${k === "w" ? lab(m, "w", i) : lab(m, "m", i).replace("কিস্তি", "সঞ্চয়")}</div><div class="text-xs text-gray-400">${bn(p.d)} • ${p.s === "a" ? "অনুমোদিত" : "অপেক্ষমাণ"}</div></div><b>${tk(m.shonchoy)}</b></div>`).join("") || '<p class="text-gray-400">এখনো কোনো জমা নেই।</p>'}</div>`
+        );
       }
       function dueData() {
         const now = new Date();
-        return db
+        return scope()
           .map((m) => {
             let n = 0,
               w = 0,
@@ -2048,13 +2182,13 @@
         if (!user) {
           L.style.display = "flex";
           Ap.style.display = "none";
-          document.getElementById("lp").value = "";
+          if (!document.getElementById("lu").value) demoFill("admin");
           return;
         }
         L.style.display = "none";
         Ap.style.display = "";
         document.getElementById("whoRole").textContent =
-          RL[role] + " • " + user.u;
+          RL[role] + " • " + (user.name || user.u);
         const cta = document.getElementById("hdrCta"),
           adm = role === "admin";
         cta.innerHTML =
@@ -2083,6 +2217,7 @@
           fdrNew,
           fdrView,
           report: reportPage,
+          savingView,
         };
         if (
           role === "field" &&
@@ -2102,13 +2237,41 @@
       }
       /* ===== added: member/loan split, daily + custom kisti count, FDR, reports ===== */
       const gid = (i) => document.getElementById(i);
+      gid("quick").innerHTML =
+        '<div class="text-xs text-gray-500 mb-1.5">ডেমো আইডি বাছাই করুন (অটো-পূরণ):</div><div class="flex flex-wrap gap-2">' +
+        USERS.map(
+          (x) =>
+            `<button onclick="demoFill('${x.u}')" class="pill px-3 py-1.5 text-sm" style="min-height:36px">${x.name || "অ্যাডমিন"}</button>`,
+        ).join("") +
+        "</div>";
+      const scope = () => db;
+      const staffName = (u) =>
+        (USERS.find((x) => x.u === u) || {}).name || u || "-";
+      const infoCard = (m) => {
+        const n = m.nominee || {};
+        return box("ব্যক্তিগত তথ্য", [
+          ["সদস্যের ফোন", bn(m.phone || "-")],
+          ["সদস্যের এনআইডি", bn(m.nid || "-")],
+          ["নমিনির নাম", esc(n.name || "-")],
+          ["সম্পর্ক", esc(n.rel || "-")],
+          ["নমিনির ফোন", bn(n.phone || "-")],
+          ["নমিনির এনআইডি", bn(n.nid || "-")],
+          ["দায়িত্বপ্রাপ্ত কর্মী", staffName(m.staff)],
+        ]);
+      };
       const esc = (s) =>
         String(s ?? "").replace(
           /[&<>"']/g,
           (c) => "&#" + c.charCodeAt(0) + ";",
         );
       const sm = (a, f) => a.reduce((t, x) => t + f(x), 0);
-      const PARENT = { loanNew: "loan", fdrNew: "fdr", fdrView: "fdr" };
+      const PARENT = {
+        add: "members",
+        savingView: "saving",
+        loanNew: "loan",
+        fdrNew: "fdr",
+        fdrView: "fdr",
+      };
       const at = () => PARENT[tab] || (open ? "" : tab);
       const fdrNet = () =>
         fd.fdr.reduce((a, f) => a + f.amt - (f.closed ? f.paid : 0), 0);
@@ -2148,7 +2311,7 @@
           : `<button onclick="go('members','${m.id}')" class="card w-full p-4 flex justify-between items-center text-left"><div><div class="font-semibold text-lg">${esc(m.name)}</div><div class="text-sm text-gray-400">${m.id} • ${bn(m.phone)}</div></div><div class="text-right"><div class="font-bold">ঋণ নেই</div><div class="text-xs text-gray-400">নতুন সদস্য</div></div></button>`;
       function memberOnly(m) {
         return (
-          `<button onclick="go('members')" class="mb-3 inline-flex items-center gap-1.5" style="color:#CC4A3A">${I("back", 16)}সদস্য তালিকা</button><div class="card p-4"><div class="text-2xl font-bold">${esc(m.name)}</div><div class="text-gray-400 text-sm">${m.id} • ${bn(m.phone)} • ${esc(m.addr)}</div><p class="mt-3 text-sm">এই সদস্যের এখনো কোনো ঋণ নেই।</p></div>` +
+          `<button onclick="go('members')" class="mb-3 inline-flex items-center gap-1.5" style="color:#CC4A3A">${I("back", 16)}সদস্য তালিকা</button><div class="card p-4"><div class="text-2xl font-bold">${esc(m.name)}</div><div class="text-gray-400 text-sm">${m.id} • ${bn(m.phone)} • ${esc(m.addr)}</div><p class="mt-3 text-sm">এই সদস্যের এখনো কোনো ঋণ নেই।</p></div><div class="mt-3">${infoCard(m)}</div>` +
           (role === "admin"
             ? `<div class="mt-4">${act("ঋণ দিন", `go('loanNew','${m.id}')`)}</div>`
             : "") +
@@ -2161,23 +2324,44 @@
         if (open) {
           const m = db.find((x) => x.id === open);
           if (m && !hasLoan(m)) return memberOnly(m);
+          const k = '<h3 class="font-semibold mt-5 mb-2">কিস্তির তালিকা';
+          const html = members0().replace(k, () => (m ? infoCard(m) : "") + k);
           return (
-            members0() +
+            html +
             (m && isComplete(m) && role === "admin"
               ? `<div class="mt-4">${act("নতুন ঋণ দিন", `go('loanNew','${m.id}')`)}</div>`
               : "")
           );
         }
-        return members0();
+        const html = members0();
+        return role === "admin"
+          ? html.replace(
+              "</h2>",
+              () =>
+                `</h2><div class="mb-3">${act("+ নতুন সদস্য", "go('add')")}</div>`,
+            )
+          : html;
       }
       function createMember() {
         const v = (i) => gid(i).value.trim();
         if (!v("n")) return toast("সদস্যের নাম দিন");
+        if (v("nid") && !/^(\d{10}|\d{13}|\d{17})$/.test(norm(v("nid"))))
+          return toast("সদস্যের এনআইডি ১০, ১৩ বা ১৭ সংখ্যার হতে হবে");
+        if (v("nnid") && !/^(\d{10}|\d{13}|\d{17})$/.test(norm(v("nnid"))))
+          return toast("নমিনির এনআইডি ১০, ১৩ বা ১৭ সংখ্যার হতে হবে");
         const m = {
           id: "M-" + (1001 + db.length),
           name: v("n"),
           phone: v("p"),
           addr: v("a"),
+          nid: norm(v("nid")),
+          nominee: {
+            name: v("nn"),
+            rel: v("nr"),
+            phone: v("np"),
+            nid: norm(v("nnid")),
+          },
+          staff: v("st"),
           principal: 0,
           shonchoy: 0,
           sf: "m",
@@ -2367,17 +2551,31 @@ ${fld("ঋণের পরিমাণ (৳)", "pr", 'type="number" inputmode="n
         daily: "দৈনিক রিপোর্ট",
         weekly: "সাপ্তাহিক রিপোর্ট",
         monthly: "মাসিক রিপোর্ট",
+        all: "সম্পূর্ণ রিপোর্ট",
       };
       const tkr = (n) => "৳" + bn(Math.round(n).toLocaleString("en-IN"));
       const isDate = (v) => /^\d{4}-\d{2}-\d{2}$/.test(v);
       const dmy = (d) => d.split("-").reverse().join("/");
-      function rrange() {
-        if (rp === "daily") return [rdt, rdt];
-        if (rp === "weekly") {
-          const s = iso(addD(rdt, -((new Date(rdt).getUTCDay() + 1) % 7)));
+      function rrange(per = rp, d = rdt) {
+        if (per === "all") {
+          const ds = [today()];
+          ALL().forEach((m) => {
+            ds.push(m.start, m.joined);
+            ["m", "w"].forEach((k) =>
+              arr(m, k).forEach((p) => p && ds.push(p.d)),
+            );
+          });
+          fd.inv.concat(fd.exp).forEach((x) => ds.push(x.d));
+          fd.fdr.forEach((f) => ds.push(f.start, f.closed));
+          const v = ds.filter(Boolean).sort();
+          return [v[0], v[v.length - 1]];
+        }
+        if (per === "daily") return [d, d];
+        if (per === "weekly") {
+          const s = iso(addD(d, -((new Date(d).getUTCDay() + 1) % 7)));
           return [s, iso(addD(s, 6))];
         }
-        const s = rdt.slice(0, 8) + "01";
+        const s = d.slice(0, 8) + "01";
         return [s, iso(addD(iso(addM(s, 1)), -1))];
       }
       function rbuild() {
@@ -2399,7 +2597,7 @@ ${fld("ঋণের পরিমাণ (৳)", "pr", 'type="number" inputmode="n
                 i + 1,
                 k === "m" ? c.kisti : 0,
                 k === "w" || (k === "m" && m.sf === "m") ? m.shonchoy : 0,
-                p.by,
+                staffName(p.by),
                 p.s === "a" ? "অনুমোদিত" : "অপেক্ষমাণ",
               ]);
             }),
@@ -2576,6 +2774,7 @@ ${fld("ঋণের পরিমাণ (৳)", "pr", 'type="number" inputmode="n
             ["daily", "দৈনিক"],
             ["weekly", "সাপ্তাহিক"],
             ["monthly", "মাসিক"],
+            ["all", "সব"],
           ]
             .map(chip)
             .join(
@@ -2689,7 +2888,7 @@ ${fld("ঋণের পরিমাণ (৳)", "pr", 'type="number" inputmode="n
           return `<h2>${name}</h2><table><thead><tr>${head.map((h) => `<th>${h}</th>`).join("")}</tr></thead><tbody>${rows.map((row) => tr(row)).join("") || `<tr><td colspan="${head.length}">কিছু নেই</td></tr>`}${tot ? tr(tot, "tot") : ""}</tbody></table>`;
         };
         gid("print").innerHTML =
-          `<table class="page"><thead><tr><td></td></tr></thead><tfoot><tr><td></td></tr></tfoot><tbody><tr><td><header><h1>কিস্তিপ্লাস</h1><div>${RTITLE[rp]}</div></header><div class="meta"><span>সময়কাল: ${bn(dmy(r.a))} থেকে ${bn(dmy(r.b))}</span><span>তৈরি: ${bn(dmy(today()))}, ${RL[role]} • ${esc(user.u)}</span></div>${r.sheets.map(table).join("")}<div class="sign"><span>প্রস্তুতকারী</span><span>যাচাইকারী</span><span>অনুমোদনকারী</span></div></td></tr></tbody></table>`;
+          `<table class="page"><thead><tr><td></td></tr></thead><tfoot><tr><td></td></tr></tfoot><tbody><tr><td><header><h1>কিস্তিপ্লাস</h1><div>${RTITLE[rp]}</div></header><div class="meta"><span>সময়কাল: ${bn(dmy(r.a))} থেকে ${bn(dmy(r.b))}</span><span>তৈরি: ${bn(dmy(today()))}, ${RL[role]} • ${esc(user.name || user.u)}</span></div>${r.sheets.map(table).join("")}<div class="sign"><span>প্রস্তুতকারী</span><span>যাচাইকারী</span><span>অনুমোদনকারী</span></div></td></tr></tbody></table>`;
         const old = document.title;
         document.title = `kistiplus-${rp}-${r.a}`;
         window.onafterprint = () => (document.title = old);
